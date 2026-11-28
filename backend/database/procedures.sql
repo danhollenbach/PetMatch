@@ -1,0 +1,2 @@
+-- Procedures do PetMatch. Executado depois de views.sql (04-procedures.sql no Compose).
+-- Nomes: sp_*. Chamadas com CALL.

@@ -1,0 +1,2 @@
+-- Views do PetMatch. Executado depois de triggers.sql (03-views.sql no Compose).
+-- Nomes: vw_*. Sem ORDER BY; a ordenação fica na consulta que usa a view.
