@@ -129,3 +129,33 @@ FOR EACH ROW
 WHEN (OLD.Status = 'pendente' AND NEW.Status = 'aprovado')
 EXECUTE FUNCTION fn_pedido_aprovado_adota_animal();
     
+-- =====================================================================
+-- ATENDIMENTO: o peso aferido vira o peso atual do prontuário
+-- Só vale para o atendimento mais recente com peso; um registro
+-- retroativo não sobrescreve um peso mais novo.
+-- =====================================================================
+
+CREATE FUNCTION fn_atendimento_atualiza_peso() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE PRONTUARIO
+       SET Peso = NEW.Peso
+     WHERE Id = NEW.Id_prontuario
+       AND NOT EXISTS (
+           SELECT 1
+             FROM ATENDIMENTO
+            WHERE Id_prontuario = NEW.Id_prontuario
+              AND Peso IS NOT NULL
+              AND Id <> NEW.Id
+              AND Data > NEW.Data
+       );
+
+    RETURN NULL; -- trigger AFTER: o valor de retorno é ignorado
+END;
+$$;
+
+CREATE TRIGGER trg_atendimento_atualiza_peso
+AFTER INSERT OR UPDATE OF Peso, Data ON ATENDIMENTO
+FOR EACH ROW
+WHEN (NEW.Peso IS NOT NULL)
+EXECUTE FUNCTION fn_atendimento_atualiza_peso();
