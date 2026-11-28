@@ -1,6 +1,6 @@
 -- =====================================================================
 -- vw_animais_disponiveis: catálogo de adoção
--- No CRUD: usar no GET /animals?status=disponivel (filtros viram WHERE na view)
+-- No CRUD: catálogo de adoção (rota de leitura ainda a criar; filtros viram WHERE na view)
 -- =====================================================================
 
 CREATE VIEW vw_animais_disponiveis AS
@@ -33,8 +33,7 @@ WHERE a.Status = 'disponivel';
 
 -- =====================================================================
 -- vw_resumo_abrigo: números do abrigo (uma linha por abrigo)
--- No CRUD: usar no GET /shelter e GET /shelter/:cnpj/resumo
--- (catálogo de abrigos, página do abrigo e visão geral do painel)
+-- No CRUD: catálogo de abrigos, página do abrigo e visão geral do painel (rota a criar)
 -- Cada contagem é agregada numa subconsulta antes do JOIN, para que
 -- uma tabela não multiplique as linhas da outra.
 -- =====================================================================
@@ -84,8 +83,7 @@ LEFT JOIN (
 
 -- =====================================================================
 -- vw_pedidos_detalhados: pedido com animal, adotante e abrigo
--- No CRUD: usar no GET /shelter/:cnpj/pedidos (aba Pedidos do painel)
--- e no GET /adoption/:id (detalhe do pedido antes de decidir)
+-- No CRUD: aba Pedidos do painel e detalhe do pedido antes de decidir (rota a criar)
 -- Outros_pendentes: quantos pedidos pendentes o mesmo animal tem além deste
 -- (janela por animal, sem subconsulta).
 -- =====================================================================

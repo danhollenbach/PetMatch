@@ -164,7 +164,7 @@ EXECUTE FUNCTION fn_atendimento_atualiza_peso();
 -- ANIMAL: respeitar a capacidade do abrigo
 -- Ocupa vaga todo animal que não está adotado. Bloqueia o cadastro, a
 -- transferência ou a volta de um animal adotado quando o abrigo está lotado.
--- No CRUD: POST /animals e PATCH /animals/:id (status ou abrigo)
+-- No CRUD: POST /api/animais e PUT /api/animais/:id (status ou abrigo)
 -- =====================================================================
 
 CREATE FUNCTION fn_animal_respeita_capacidade() RETURNS trigger
@@ -215,7 +215,7 @@ FOR EACH ROW EXECUTE FUNCTION fn_animal_respeita_capacidade();
 
 -- =====================================================================
 -- ABRIGO: a capacidade não pode ficar menor que a ocupação atual
--- No CRUD: PATCH /shelter/:cnpj
+-- No CRUD: PUT /api/abrigos/:cnpj
 -- =====================================================================
 
 CREATE FUNCTION fn_abrigo_capacidade_minima() RETURNS trigger

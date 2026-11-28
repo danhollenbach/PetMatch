@@ -1,6 +1,6 @@
 -- =====================================================================
 -- sp_decidir_pedido: aprova ou reprova um pedido pendente
--- No CRUD: usar no PATCH /adoption/:id/decisao para alterar
+-- No CRUD: usar no POST /api/pedidos-adocao/:id/decisao para alterar
 -- =====================================================================
 
 CREATE PROCEDURE sp_decidir_pedido(p_id_pedido INT, p_decisao VARCHAR)
@@ -49,7 +49,7 @@ $$;
 
 -- =====================================================================
 -- sp_solicitar_adocao: cadastra ou atualiza o adotante e abre o pedido
--- No CRUD: usar no POST /adoption (formulário "Quero adotar" do animal)
+-- No CRUD: usar no POST /api/pedidos-adocao (formulário "Quero adotar" do animal)
 -- Validações: trg_pedido_exige_animal_disponivel (animal disponível),
 -- ux_pedido_pendente_por_adotante (um pendente por adotante e animal) e
 -- ux_adotante_email (e-mail de outro CPF).
