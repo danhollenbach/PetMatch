@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { ConflictException } from '@nestjs/common';
-import { QueryRunner, preflight } from './query-runner.js';
+import { QueryRunner, databaseError, preflight } from './query-runner.js';
 import { transactionQueries as tx, query, sql } from './domain.queries.js';
 import type { DatabaseService } from '../database/database.service.js';
 
@@ -58,5 +58,19 @@ describe('executor transacional', () => {
     const { runner, client } = setup();
     await expect(runner.transaction([], run => run({ ...query('animal','insert'), sql: 'sentinela' }))).rejects.toMatchObject({ status: 500 });
     expect(client.query).toHaveBeenLastCalledWith('transaction.rollback');
+  });
+});
+describe('tradução dos erros do PostgreSQL', () => {
+  const thrown = (error: unknown) => { try { databaseError(error); } catch (e) { return e as { status: number; message: string }; } };
+  it('repassa a mensagem dos triggers e procedures', () => {
+    expect(thrown({ code: '23514', message: 'O abrigo está lotado (3/3).' })).toMatchObject({ status: 409, message: 'O abrigo está lotado (3/3).' });
+    expect(thrown({ code: 'P0002', message: 'Pedido 9 não encontrado.' })).toMatchObject({ status: 404, message: 'Pedido 9 não encontrado.' });
+  });
+  it('traduz índices únicos conhecidos e esconde CHECKs técnicos', () => {
+    expect(thrown({ code: '23505', constraint: 'ux_adotante_email', message: 'duplicate key' })).toMatchObject({ status: 409, message: 'Este e-mail já está cadastrado para outro CPF.' });
+    expect(thrown({ code: '23514', constraint: 'ck_animal_sexo', message: 'new row violates' })).toMatchObject({ status: 409, message: 'Conflito de dados. Recarregue e confira vínculos e valores únicos.' });
+  });
+  it('não expõe erros desconhecidos', () => {
+    expect(thrown(new Error('senha sensível'))).toMatchObject({ status: 503 });
   });
 });

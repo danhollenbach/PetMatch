@@ -8,12 +8,12 @@ import { validate } from './schema.js';
 const animalBody = () => { const { id: _id, ...data } = animal; const { id: _r, id_animal: _a, ...prontuario } = record; return { animal: data, prontuario }; };
 const pending = { id: 1, id_animal: 1, cpf_adotante: person.cpf, status: 'pendente' as const, data_pedido: '2026-01-01', data_decisao: null };
 describe('animais e abrigos', () => {
-  it('cria animal e prontuário usando id devolvido pelo banco', async () => {
+  it('cria animal e completa o prontuário aberto pelo trigger', async () => {
     const { u, db, run } = fixture();
     const created = await saveAnimal(u, animalBody());
     expect(created.id).toBe(2);
-    expect(db.prontuario.find(p => p.id_animal === created.id)).toBeDefined();
-    expect(run.mock.calls.map(([q]) => q.id)).toEqual(['animal.insert','prontuario.insert']);
+    expect(db.prontuario.find(p => p.id_animal === created.id)).toMatchObject({ id: 2, data_abertura: record.data_abertura });
+    expect(run.mock.calls.map(([q]) => q.id)).toEqual(['animal.insert','prontuario.list','prontuario.update']);
   });
   it('bloqueia capacidade excedida sem escrever', async () => {
     const { u, run } = fixture({ abrigo: [{ ...shelter, capacidade: 1 }] });
@@ -31,9 +31,10 @@ describe('animais e abrigos', () => {
     u.db.animal[0].status = 'adotado';
     await expect(saveAnimal(u, body, 1)).rejects.toMatchObject({ status: 409 });
   });
-  it('só exclui animal sem histórico e remove prontuário junto', async () => {
-    const { u, db } = fixture(); await deleteAnimal(u, 1);
+  it('só exclui animal sem histórico; o prontuário sai em cascata', async () => {
+    const { u, db, run } = fixture(); await deleteAnimal(u, 1);
     expect(db.animal).toEqual([]); expect(db.prontuario).toEqual([]);
+    expect(run.mock.calls.map(([q]) => q.id)).toEqual(['foto.delete','animal.delete']);
     const other = fixture({ pedido_adocao: [pending] });
     await expect(deleteAnimal(other.u, 1)).rejects.toMatchObject({ status: 409 });
   });
@@ -49,10 +50,13 @@ describe('animais e abrigos', () => {
   });
 });
 describe('adoção', () => {
-  it('abre pedido pendente com datas controladas pelo servidor', async () => {
-    const { u, db } = fixture(); await requestAdoption(u, { adotante: person, id_animal: 1 });
-    expect(db.pedido_adocao[0]).toMatchObject({ status: 'pendente', data_decisao: null });
+  it('abre pedido pendente pela procedure sp_solicitar_adocao', async () => {
+    const { u, db, run } = fixture();
+    const created = await requestAdoption(u, { adotante: person, id_animal: 1 });
+    expect(created).toMatchObject({ id: 1, status: 'pendente', data_decisao: null });
     expect(db.adotante).toHaveLength(1);
+    expect(run.mock.calls[0][0].id).toBe('procedure.sp_solicitar_adocao');
+    expect(run.mock.calls[0][1]).toEqual([person.cpf, person.email, person.nome, person.telefone, 1]);
     await expect(requestAdoption(u, { adotante: person, id_animal: 1 })).rejects.toMatchObject({ status: 409 });
   });
   it.each(['reservado','em_tratamento','adotado'] as const)('recusa pedido para animal %s', async status => {
@@ -63,6 +67,12 @@ describe('adoção', () => {
   it('recusa email de outro CPF', async () => {
     const { u } = fixture({ adotante: [{ ...person, cpf: '00000000002' }] });
     await expect(requestAdoption(u, { adotante: { ...person, email: person.email.toUpperCase() }, id_animal: 1 })).rejects.toMatchObject({ status: 409 });
+  });
+  it('aprova pela procedure sp_decidir_pedido, sem gravar animal nem pedidos diretamente', async () => {
+    const { u, run } = fixture({ pedido_adocao: [pending] });
+    await decideAdoption(u, 1, { decisao: 'aprovado' });
+    expect(run.mock.calls.map(([q]) => q.id)).toEqual(['procedure.sp_decidir_pedido','animal.list','pedido_adocao.list']);
+    expect(run.mock.calls[0][1]).toEqual([1, 'aprovado']);
   });
   it('aprova um pedido, adota animal, rejeita concorrentes e impede nova decisão', async () => {
     const { u, db } = fixture({ pedido_adocao: [pending, { ...pending, id: 2, cpf_adotante: '00000000002' }] });
@@ -86,9 +96,14 @@ describe('validações e doações', () => {
     expect(db.doacao[0].documento_doador).toBeNull();
     await expect(saveDonation(u, { doacao: { ...doacao, valor: null }, doador: null })).rejects.toMatchObject({ status: 409 });
   });
-  it('bloqueia exclusão de doador referenciado', () => {
-    const { u } = fixture({ doador: [{ ...person, documento: person.cpf }], doacao: [{ id: 1, cnpj_abrigo: shelter.cnpj, documento_doador: person.cpf, valor: 10, descricao: null, data: '2026-01-02', tipo: 'dinheiro' }] });
-    expect(() => deleteSimple(u, 'doador', { documento: person.cpf })).toThrow();
+  it('exclui doador referenciado; a doação fica anônima pelo ON DELETE SET NULL', async () => {
+    const { u, run } = fixture({ doador: [{ ...person, documento: person.cpf }], doacao: [{ id: 1, cnpj_abrigo: shelter.cnpj, documento_doador: person.cpf, valor: 10, descricao: null, data: '2026-01-02', tipo: 'dinheiro' }] });
+    await deleteSimple(u, 'doador', { documento: person.cpf });
+    expect(run.mock.calls.map(([q]) => q.id)).toEqual(['doador.delete']);
+  });
+  it('bloqueia exclusão de abrigo com animais', () => {
+    const { u } = fixture();
+    expect(() => deleteSimple(u, 'abrigo', { cnpj: shelter.cnpj })).toThrow();
   });
   it.each(['2026-02-30','ontem','2026-13-01'])('recusa data inválida %s', data => {
     expect(() => validate('feira_adocao', { cnpj_abrigo: shelter.cnpj, nome: 'Feira', logradouro: 'Rua', data }, ['id'])).toThrow();
