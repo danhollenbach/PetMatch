@@ -62,7 +62,7 @@ DECLARE
     v_status ANIMAL.Status%TYPE;
 BEGIN
     IF NEW.Status <> 'pendente' THEN
-        RAISE EXCEPTION 'Todo pedido de adoação começa como pendente.'
+        RAISE EXCEPTION 'Todo pedido de adoção começa como pendente.'
             USING ERRCODE = 'check_violation';
     END IF;
 
