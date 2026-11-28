@@ -164,30 +164,30 @@ Critério de conclusão: uma ação do usuário modifica corretamente PEDIDO_ADO
 
 6. Criar e utilizar View, Procedure e Trigger
 
-Implementado em 28/11/2026 (branch `feat/objetos-sql`) em `backend/database/triggers.sql`, `views.sql` e `procedures.sql`. Cada objeto indica no cabeçalho a rota do CRUD que deve usá-lo.
+Implementado em 28/11/2026 (branch `feat/objetos-sql`) em `backend/database/triggers.sql`, `views.sql` e `procedures.sql`. Cada objeto indica no cabeçalho onde é usado no CRUD. Os fluxos de animal e de adoção do backend foram ajustados para usar esses objetos sem repetir as gravações.
 
-| Recurso | Objeto | Uso previsto no CRUD |
+| Recurso | Objeto | Uso no CRUD |
 | --- | --- | --- |
-| Trigger (MER) | `trg_pedido_exige_animal_disponivel`: todo pedido nasce pendente e só para animal disponível | `POST /adoption` |
+| Trigger | `trg_animal_cria_prontuario` / `trg_prontuario_bloqueia_exclusao`: prontuário 1:1 obrigatório | `POST /api/animais` (o serviço completa o prontuário criado); `DELETE /api/animais/:id` (cascata) |
+| Trigger (MER) | `trg_pedido_exige_animal_disponivel`: todo pedido nasce pendente e só para animal disponível | via `sp_solicitar_adocao` |
 | Trigger (MER) | `trg_pedido_aprovado_adota_animal`: aprovação marca o animal como adotado e reprova os outros pendentes | via `sp_decidir_pedido` |
-| Trigger (MER) | `trg_atendimento_atualiza_peso`: peso do atendimento mais recente vira o peso do prontuário | `POST /service` |
-| Trigger | `trg_animal_respeita_capacidade` e `trg_abrigo_capacidade_minima`: lotação do abrigo | `POST/PATCH /animals`, `PATCH /shelter/:cnpj` |
-| Procedure | `sp_decidir_pedido(id, decisao)` | `PATCH /adoption/:id/decisao` |
-| Procedure | `sp_solicitar_adocao(cpf, email, nome, telefone, id_animal)` | `POST /adoption` |
-| View | `vw_animais_disponiveis` | `GET /animals?status=disponivel` (catálogo) |
-| View | `vw_resumo_abrigo` | `GET /shelter`, `GET /shelter/:cnpj/resumo` |
-| View | `vw_pedidos_detalhados` | `GET /shelter/:cnpj/pedidos` |
+| Trigger (MER) | `trg_atendimento_atualiza_peso`: peso do atendimento mais recente vira o peso do prontuário | `POST/PUT /api/atendimentos` |
+| Trigger | `trg_animal_respeita_capacidade` e `trg_abrigo_capacidade_minima`: lotação do abrigo | `POST/PUT /api/animais`, `PUT /api/abrigos/:cnpj` |
+| Procedure | `sp_solicitar_adocao(cpf, email, nome, telefone, id_animal)` | `POST /api/pedidos-adocao` (`procedureQueries.solicitarAdocao`) |
+| Procedure | `sp_decidir_pedido(id, decisao)` | `POST /api/pedidos-adocao/:id/decisao` (`procedureQueries.decidirPedido`) |
+| View | `vw_animais_disponiveis` | catálogo; rota de leitura ainda a criar |
+| View | `vw_resumo_abrigo` | página do abrigo e visão geral do painel; rota a criar |
+| View | `vw_pedidos_detalhados` | aba Pedidos do painel; rota a criar |
 
-Divisão de responsabilidades: triggers guardam regras que valem para qualquer caminho; procedures coordenam operações com várias etapas e travas; o backend só chama e traduz os erros (`23514`, `23505`, `23503` e `P0002`).
-
+Divisão de responsabilidades: triggers guardam regras que valem para qualquer caminho; procedures coordenam operações com várias etapas e travas; o backend antecipa mensagens, chama as procedures, relê as tabelas alteradas e traduz os erros (`23514`, `23505`, `23503`, `P0002`). O peso do prontuário ainda é recalculado também pelo serviço, porque ele cobre a exclusão de atendimentos, que o trigger não trata; os dois chegam ao mesmo valor.
 
 - [x] Versionar a criação dos três objetos SQL.
-- [ ] Integrar a View a uma consulta da aplicação (pendente: backend).
-- [ ] Criar uma Procedure do SGBD e demonstrar sua chamada. Criada; falta a chamada pelo backend.
+- [ ] Integrar as Views a consultas da aplicação: criar as rotas de leitura e as queries dedicadas (sem substituir `animal.list`).
+- [ ] Demonstrar a chamada das Procedures pela aplicação. O serviço já as chama; falta preencher as strings `CALL` em `procedure.queries.ts`.
 - [x] Criar o Trigger e definir precisamente quando ele deve agir.
 - [x] Definir a divisão de responsabilidades entre Procedure e triggers de adoção, incluindo rejeição de aprovações incompatíveis e tratamento de concorrência.
-- [ ] Evitar regras duplicadas e contraditórias entre backend, Procedure e Trigger. Banco concluído; o backend não deve repetir essas validações.
-- [ ] Preparar exemplos de antes e depois para apresentação.
+- [x] Evitar regras duplicadas e contraditórias entre backend, Procedure e Trigger. Verificado com o serviço real contra o PostgreSQL (criação, exclusão de animal, pedido, aprovação e doador excluído).
+- [ ] Preparar exemplos de antes e depois para apresentação. A carga já traz casos prontos: Paçoca com 3 pedidos pendentes, Neve reservada, Recanto Animal Floripa lotado.
 Critério de conclusão: os três recursos existem no banco e seu uso pode ser demonstrado. A exigência é de utilização, portanto vale mostrar mais que os comandos de criação.
 
 7. Armazenar um dado binário no banco
@@ -201,7 +201,7 @@ A foto do animal foi escolhida; API e componente visual estão implementados. O 
 - [ ] Gravar os bytes no banco.
 - [x] Implementar a rota de recuperação do arquivo, aguardando `foto.get`.
 - [x] Implementar a exibição da foto na interface, com ilustração quando ausente e mensagem em caso de erro.
-- [ ] Incluir pelo menos um arquivo real na demonstração.
+- [ ] Incluir pelo menos um arquivo real na demonstração (na carga, depois de criar a tabela de foto).
 Critério de conclusão: a imagem continua recuperável a partir do banco após reiniciar a aplicação. Guardar somente uma URL ou caminho não atende ao requisito de dado binário no banco.
 
 8. Construir a interface gráfica
@@ -220,12 +220,13 @@ Critério de conclusão: a imagem continua recuperável a partir do banco após 
 Critério de conclusão: uma pessoa leiga consegue operar o CRUD sem terminal, comandos SQL ou chamadas manuais à API.
 
 9. Popular o banco e verificar os fluxos
-- [ ] Criar um script de população com dados fictícios coerentes, respeitando os CHECKs, a ordem das FKs e o prontuário criado por trigger. Se IDs forem informados manualmente, ajustar as sequências com `setval`.
-- [ ] Garantir pelo menos 10 registros nas tabelas principais.
-- [ ] Justificar quantidades menores quando a natureza dos dados exigir.
-- [ ] Popular as associações com exemplos suficientes para demonstrar os relacionamentos.
-- [ ] Incluir animais e pedidos em situações diferentes.
-- [ ] Incluir prontuários, atendimentos, vacinas, aplicações, doações e participações.
+- [x] Criar um script de população com dados fictícios coerentes: `backend/database/seed.sql` (`05-seed.sql` no Compose), baseado nos dados de exemplo do frontend.
+- [x] Garantir pelo menos 10 registros nas tabelas principais: 10 abrigos, 14 voluntários, 10 veterinários, 30 animais, 10 vacinas, 28 aplicações, 12 atendimentos, 10 adotantes, 15 pedidos, 10 doadores, 14 doações, 10 feiras.
+- [x] Justificar quantidades menores quando a natureza dos dados exigir: nenhuma tabela ficou abaixo de 10.
+- [x] Popular as associações com exemplos suficientes para demonstrar os relacionamentos: 15 ATUA, 12 VINCULO, 17 PARTICIPA.
+- [x] Incluir animais e pedidos em situações diferentes: animais disponíveis, em tratamento, reservado e adotados; pedidos pendentes, aprovados e reprovados (um reprovado automaticamente pela aprovação de outro).
+- [x] Incluir prontuários, atendimentos, vacinas, aplicações, doações e participações.
+- [x] Validar a carga contra as regras do backend: o snapshot completo passa pela validação do serviço, e aprovação e edição com histórico funcionam sobre ela.
 - [ ] Verificar cadastro, consulta, edição e exclusão pelo frontend.
 - [x] Testar regras de duplicidade, capacidade, adoção, clínica, associações e foto com executores simulados.
 - [ ] Verificar rejeição de duplicidades e referências inexistentes com as consultas implementadas no PostgreSQL real.

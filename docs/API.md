@@ -23,14 +23,14 @@ Todas as consultas novas estão vazias. [SQL_BACKEND.md](./SQL_BACKEND.md) expli
 
 | Recurso | Chave | Inclusão/edição | Exclusão |
 | --- | --- | --- | --- |
-| `abrigos` | CNPJ string | inclusão com coordenador; edição com capacidade >= ocupação | somente sem referências |
-| `animais` | ID inteiro | animal e prontuário juntos; adoção só via decisão | sem pedidos/histórico clínico, não adotado; remove foto e prontuário vazio |
+| `abrigos` | CNPJ string | inclusão com coordenador; edição com capacidade >= ocupação | somente sem animais e doações; feiras e vínculos saem em cascata |
+| `animais` | ID inteiro | animal e prontuário juntos (o prontuário é aberto pelo trigger `trg_animal_cria_prontuario` e completado pelo serviço); adoção só via decisão | sem pedidos/histórico clínico, não adotado; remove a foto e o animal, e o prontuário vazio sai em cascata |
 | `adotantes` | CPF string | dados pessoais; e-mail único entre CPFs | somente sem pedidos |
 | `pedidos-adocao` | ID inteiro | inclusão por solicitação; edição genérica proibida | proibida; preservar histórico |
-| `doadores` | documento string | CPF/CNPJ de 11/14 dígitos | somente sem doações |
+| `doadores` | documento string | CPF/CNPJ de 11/14 dígitos | permitida; as doações ficam anônimas (ON DELETE SET NULL) |
 | `doacoes` | ID inteiro | dados da doação e doador opcional | permitida |
-| `voluntarios` | CPF string | dados pessoais | somente sem ATUA/PARTICIPA |
-| `veterinarios` | CPF string | dados pessoais e CRMV único | somente sem vínculos/atendimentos |
+| `voluntarios` | CPF string | dados pessoais | permitida; ATUA e PARTICIPA saem em cascata |
+| `veterinarios` | CPF string | dados pessoais e CRMV único | somente sem atendimentos; VINCULO sai em cascata |
 | `prontuarios` | ID inteiro | inclusão somente junto com animal; edição preserva associação e coerência clínica | somente junto ao animal sem histórico |
 | `atendimentos` | ID inteiro | veterinário vinculado; datas/peso válidos | permitida, recalculando peso |
 | `vacinas` | ID inteiro | nome único, espécie compatível com aplicações existentes | somente sem aplicações |

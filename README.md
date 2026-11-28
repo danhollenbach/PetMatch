@@ -117,6 +117,7 @@ são executados automaticamente, nesta ordem:
 | 02 | `triggers.sql` | Regras de integridade e de negócio (prontuário, adoção, peso, capacidade) |
 | 03 | `views.sql` | `vw_animais_disponiveis`, `vw_resumo_abrigo`, `vw_pedidos_detalhados` |
 | 04 | `procedures.sql` | `sp_decidir_pedido`, `sp_solicitar_adocao` |
+| 05 | `seed.sql` | Carga de demonstração: 10 abrigos, 30 animais, 15 pedidos e as associações |
 
 Cada objeto traz no cabeçalho a rota do CRUD que deve usá-lo. Os arquivos são
 montados somente para leitura; os dados ficam no volume `petmatch_postgres_data`,
@@ -140,7 +141,8 @@ SELECT COUNT(*) FROM animal;
 ```
 
 `\dt` lista as 16 tabelas, `\d animal` mostra sua estrutura e `\q` sai do terminal.
-O esquema inicial não inclui dados de exemplo, portanto a contagem começa em zero.
+A carga de demonstração (`seed.sql`) cria 30 animais, então a contagem começa em 30.
+Para um banco vazio, comente o bloco de `05-seed.sql` no `compose.yaml` antes de criar o volume.
 Os nomes SQL sem aspas são apresentados em minúsculas pelo PostgreSQL.
 
 Para conectar uma ferramenta gráfica ou o backend executado no computador:
@@ -195,6 +197,9 @@ quiser descartar o banco e reconstruí-lo do zero.
 - **Alterou usuário, banco ou senha no `.env`:** essas variáveis inicializam um
   banco novo; não renomeiam banco/usuário nem trocam a senha do banco já criado.
   Altere o banco existente por SQL ou mantenha os valores originais do `.env`.
+- **Recriar o banco do zero (scripts novos ou carga original):** `docker compose down -v`
+  e depois `docker compose up -d --wait`. O `-v` apaga o volume e todos os dados locais;
+  os cinco scripts rodam de novo na criação.
 - **Falha na criação inicial:** consulte os logs e corrija o SQL. Um volume
   parcialmente inicializado não volta a executar automaticamente o script; avalie
   uma correção SQL ou a recriação apenas se não houver dados a preservar.
@@ -261,9 +266,14 @@ sem expor credenciais ou detalhes internos do driver.
 
 A API de domínio está em `backend/src/api`: validações, regras de negócio,
 repositório, transações, associações e foto. Os endpoints de exemplo gerados
-pelo Nest foram retirados do AppModule. O esquema existente foi preservado.
+pelo Nest foram retirados do AppModule. Os fluxos de animal e de adoção usam os
+triggers e as procedures do banco (`backend/database/`) em vez de repetir essas
+gravações: o prontuário é aberto por trigger, a exclusão do animal leva o prontuário
+em cascata, e os pedidos são abertos e decididos por `sp_solicitar_adocao` e
+`sp_decidir_pedido`.
 
-**Todo SQL novo está vazio para implementação manual.** As rotas retornam 501
+**As consultas do backend estão vazias para implementação manual**
+(`domain.queries.ts`, `procedure.queries.ts` e `photo.queries.ts`). As rotas retornam 501
 `SQL_NOT_IMPLEMENTED` e a lista de queries necessárias, antes de iniciar qualquer
 alteração. A conexão saudável em `/health/database` não libera os cadastros por si só.
 
@@ -271,6 +281,7 @@ alteração. A conexão saudável em `/health/database` não libera os cadastros
   bloqueio para concorrência, regras e futura estrutura binária.
 - [Catálogo de queries](docs/CATALOGO_QUERIES.md): parâmetros ordenados e retornos
   das 64 consultas de domínio.
+- [Queries pendentes](pendent_queries.md): checklist das 73 entradas SQL do backend.
 - [Contrato da API](docs/API.md): rotas, corpos, erros e operações permitidas.
 - [TODO atualizado](TODO.md): código pronto e pendências de persistência/entrega.
 

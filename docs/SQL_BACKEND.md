@@ -1,12 +1,13 @@
 # SQL pendente do backend
 
-Atualizado em 26/11/2026. Nenhum SQL novo foi implementado nesta etapa. O esquema existente foi preservado. O código de negócio e a integração HTTP estão implementados; o sistema só persistirá dados quando você preencher as consultas abaixo.
+Atualizado em 28/11/2026. O banco já tem CHECKs, `ON DELETE`, índices, triggers, views e procedures (`backend/database/`). Os fluxos de animal e de adoção do serviço passaram a usar esses objetos em vez de repetir as gravações. O código de negócio e a integração HTTP estão implementados; o sistema só persistirá dados quando você preencher as consultas abaixo.
 
 ## Onde escrever
 
 - `backend/src/api/domain.queries.ts`: objeto `sql`, com quatro strings por tabela: `list`, `insert`, `update`, `delete`.
 - No mesmo arquivo, `transactionQueries`: começo, confirmação, reversão e bloqueio transacional, também vazios.
 - `backend/src/api/photo.queries.ts`: leitura, substituição e exclusão de foto, também vazios.
+- `backend/src/api/procedure.queries.ts`: chamadas `CALL` das procedures `sp_solicitar_adocao` e `sp_decidir_pedido`, também vazias.
 - `backend/src/api/schema.ts`: ordem canônica dos campos, tipos de entrada, limites, enums e chaves.
 - [CATALOGO_QUERIES.md](./CATALOGO_QUERIES.md): parâmetros ordenados, finalidade e retorno de cada uma das 64 consultas de domínio.
 - [API.md](./API.md): rotas, corpos das operações e regras de negócio.
@@ -21,11 +22,11 @@ Cada `insert` cria exatamente uma linha. As tabelas com `SERIAL` recebem o ID do
 
 Cada `update` substitui todos os campos mutáveis de exatamente uma linha, identificada por sua chave completa. Os parâmetros são os campos mutáveis na ordem do schema, seguidos dos campos da chave. A chave não pode mudar. Deve devolver a linha completa atualizada e `rowCount = 1`.
 
-Cada `delete` recebe todos os componentes da chave na ordem indicada, remove exatamente uma linha e devolve a linha completa removida e `rowCount = 1`. Não acrescente cascatas escondidas: as exclusões autorizadas são coordenadas pelo serviço.
+Cada `delete` recebe todos os componentes da chave na ordem indicada, remove exatamente uma linha e devolve a linha completa removida e `rowCount = 1`. O `DELETE` é simples; as cascatas já estão declaradas nas FKs do `schema.sql` (prontuário do animal, vínculos e feiras) e as doações de um doador excluído ficam anônimas. O serviço bloqueia antes as exclusões que o banco também bloquearia (`ON DELETE RESTRICT`).
 
 Uma gravação com retorno ausente, múltiplo ou tipos incompatíveis falha e provoca rollback. Strings NUMERIC do `pg` são convertidas em números; DATE vira `YYYY-MM-DD`; CPF, CNPJ, CEP e documentos continuam strings com zeros à esquerda. Os metadados `number` do catálogo representam INT/SERIAL ou NUMERIC conforme `schema.sql`; o driver recebe números JavaScript em ambos os casos. `nullable` aceita null, não string vazia.
 
-O catálogo inclui operações genéricas que não estão expostas isoladamente na API. Exemplo: `prontuario.insert` é executada somente junto com `animal.insert`; `pedido_adocao.update` só no fluxo de decisão.
+O catálogo inclui operações genéricas que não estão expostas isoladamente na API. Não são usadas pelo serviço: `prontuario.insert` e `prontuario.delete` (o prontuário nasce por trigger e sai em cascata) e `pedido_adocao.insert`, `pedido_adocao.update` e `pedido_adocao.delete` (pedidos são abertos e decididos pelas procedures).
 
 ## Transação e concorrência — implementar primeiro
 
@@ -49,20 +50,20 @@ Antes de conectar, o preflight verifica as quatro consultas transacionais, as 16
 | Fluxo | Ordem e invariantes |
 | --- | --- |
 | Registrar abrigo | validar CNPJ/capacidade; criar ABRIGO; criar/atualizar VOLUNTARIO coordenador; criar ATUA com função Coordenação |
-| Criar animal | validar abrigo/capacidade e dados; criar ANIMAL; usar ID retornado para criar PRONTUARIO obrigatório |
+| Criar animal | validar abrigo/capacidade e dados; criar ANIMAL (o trigger `trg_animal_cria_prontuario` abre o PRONTUARIO); reler `prontuario.list` e completar o prontuário com `prontuario.update` |
 | Editar/transferir animal | destino precisa comportar o animal; validar datas, espécie e histórico; atualizar prontuário e animal; adoção concluída não pode ser revertida/transferida |
-| Excluir animal | bloquear histórico clínico, pedidos e animal adotado; remover foto, prontuário vazio e animal |
-| Solicitar adoção | animal disponível; sem pedido pendente repetido; e-mail não pertence a outro CPF; upsert do adotante e criação de pedido pendente com data do servidor |
-| Decidir pedido | pedido ainda pendente; aprovação exige animal disponível; marcar animal adotado, reprovar demais pendentes e registrar decisão/data; qualquer falha reverte tudo |
-| Atendimento | veterinário vinculado ao abrigo, prontuário existente e data coerente; gravar/corrigir/remover atendimento; recalcular peso pela última medição, data e ID decrescentes |
+| Excluir animal | bloquear histórico clínico, pedidos e animal adotado; remover foto e animal; o prontuário vazio sai pelo `ON DELETE CASCADE` (excluí-lo diretamente é bloqueado por `trg_prontuario_bloqueia_exclusao`) |
+| Solicitar adoção | o serviço antecipa as mensagens (animal disponível, pedido pendente repetido, e-mail de outro CPF) e chama `sp_solicitar_adocao`, que faz o upsert do adotante e abre o pedido; o banco garante as regras (`trg_pedido_exige_animal_disponivel`, índices únicos) |
+| Decidir pedido | o serviço antecipa as mensagens e chama `sp_decidir_pedido`; a procedure trava animal e pedido e decide; o trigger `trg_pedido_aprovado_adota_animal` marca o animal como adotado e reprova os outros pendentes; `trg_pedido_data_decisao` grava a data; qualquer falha reverte tudo |
+| Atendimento | veterinário vinculado ao abrigo, prontuário existente e data coerente; gravar/corrigir/remover atendimento; recalcular peso pela última medição, data e ID decrescentes. O trigger `trg_atendimento_atualiza_peso` aplica a mesma regra em inclusões e correções; o serviço recalcula também após exclusões |
 | Aplicação | validar espécie, data, dose positiva e chave composta única; criar vacina se necessário e registrar aplicação com o ID retornado |
 | Doação | dinheiro com valor positivo ou insumo com descrição e valor null; doador opcional; upsert doador e gravação da doação |
-| Equipe | upsert pessoa e vínculo; CRMV único; remover ATUA também remove participações nas feiras desse abrigo; remover VINCULO não apaga atendimentos |
+| Equipe | upsert pessoa e vínculo; CRMV único; remover ATUA também remove participações nas feiras desse abrigo; remover VINCULO não apaga atendimentos; excluir a pessoa remove seus vínculos em cascata |
 | Feira | participantes devem integrar a equipe do abrigo; criar/editar feira e substituir PARTICIPA; excluir feira limpa apenas seus participantes |
 
 O peso do prontuário pode ser informado manualmente enquanto não há medições clínicas. Após manutenção de atendimentos, a fonte é o histórico: última medição não nula por data e ID, ou null se nenhuma resta. Não copiar indiscriminadamente o peso do atendimento recém-enviado, pois ele pode ser retroativo.
 
-As queries de escrita devem seguir os dados fornecidos pelo serviço. Não alterar outros registros ou criar entidades adicionais silenciosamente. Se futuramente triggers/procedures assumirem parte dessas alterações, ajustar o serviço e seus testes para não duplicar responsabilidades.
+As queries de escrita devem seguir os dados fornecidos pelo serviço. Não alterar outros registros ou criar entidades adicionais silenciosamente. As alterações feitas por triggers e procedures estão listadas na tabela acima; o serviço relê essas tabelas (`UnitOfWork.refresh`) em vez de repetir as gravações.
 
 ## Foto: alteração de esquema ainda a fazer
 
@@ -81,15 +82,23 @@ O schema atual não contém o armazenamento de foto. Crie manualmente uma estrut
 
 O envio é multipart, campo `foto`, via PUT. A aplicação confere MIME, assinatura inicial e tamanho; isso não equivale a uma decodificação completa da imagem. A leitura devolve bytes com Content-Type e sem cache. A foto não entra em `/api/dados` nem é armazenada em memória como persistência alternativa.
 
-## View, Procedure, Triggers e carga — responsabilidade SQL
+## Procedures — 2 chamadas
 
-Esses objetos ainda NÃO existem por esta implementação e não são chamados automaticamente:
+| ID | Parâmetros em ordem | Comportamento e retorno |
+| --- | --- | --- |
+| `procedure.sp_solicitar_adocao` | $1 cpf; $2 email; $3 nome; $4 telefone; $5 id_animal | Chamar a procedure com os cinco valores. Exatamente 1 linha com a coluna `p_id_pedido` (Id do pedido criado) |
+| `procedure.sp_decidir_pedido` | $1 id_pedido; $2 decisao (`aprovado` ou `reprovado`) | Chamar a procedure. Nenhuma linha exigida; o serviço relê `animal` e `pedido_adocao` |
 
-- View de animais disponíveis: reunir dados do animal e abrigo para o catálogo, filtrando disponibilidade. Depois integrar uma query dedicada; não substituir `animal.list` por uma consulta filtrada, pois o snapshot precisa de todos os status.
-- Procedure de aprovação: receber o pedido e realizar a transição com as mesmas validações, rejeição de concorrentes e protocolo de lock. Definir se ela ou o serviço será responsável por cada alteração antes de integrar sua chamada.
-- Triggers: impedir pedidos para animal indisponível, garantir coerência da adoção e atualizar peso conforme histórico. Compatibilizar com as operações explícitas do backend; não duplicar gravações de status/peso sem ajustar o contrato.
-- Restrições adicionais: enums, valores positivos, datas coerentes, capacidade e integridade ANIMAL–PRONTUARIO. A validação no backend não protege comandos SQL executados diretamente.
-- Carga: dados fictícios coerentes, quantidades exigidas na especificação, vínculos, pedidos em estados variados e uma foto real. Não foram criados inserts ou seeds.
+Os erros levantados por triggers e procedures (`RAISE EXCEPTION` com `check_violation` ou `no_data_found`) chegam ao usuário com a própria mensagem, como 409 ou 404. Violações dos índices `ux_pedido_pendente_por_adotante`, `ux_pedido_aprovado_por_animal` e `ux_adotante_email` também têm mensagem própria (`query-runner.ts`).
+
+## View, Procedure, Triggers e carga — situação
+
+Criados em `backend/database/` (ver README e TODO, seção 6):
+
+- Triggers: prontuário obrigatório, pedido só para animal disponível, aprovação adota o animal, peso pelo atendimento, capacidade do abrigo.
+- Procedures: `sp_decidir_pedido` e `sp_solicitar_adocao`, usadas pelo serviço.
+- Views: `vw_animais_disponiveis`, `vw_resumo_abrigo` e `vw_pedidos_detalhados`. Ainda não há rota que as consulte; não substituir `animal.list` por uma consulta filtrada, pois o snapshot precisa de todos os status.
+- Carga: `backend/database/seed.sql`, sem foto (a tabela de foto ainda não existe).
 
 ## Ordem prática para completar e verificar
 
@@ -99,7 +108,7 @@ Esses objetos ainda NÃO existem por esta implementação e não são chamados a
 4. Completar ADOTANTE, PEDIDO_ADOCAO e edição de ANIMAL; testar duas aprovações concorrentes e conferir um único aprovado.
 5. Completar clínica, vacinação, doações, equipes e feiras; testar duplicidades, FKs, exclusões bloqueadas e recalcular peso com datas retroativas.
 6. Alterar esquema da foto e implementar as três queries; enviar, substituir, reiniciar aplicação/container, ler e excluir o binário.
-7. Implementar e integrar View/Procedure/Triggers, ajustar responsabilidades e testar SQL direto, concorrência e rollback com banco real.
+7. Preencher as 2 chamadas de procedure; integrar as views em rotas de leitura; testar concorrência e rollback com banco real.
 8. Criar carga e roteiro de apresentação; atualizar modelos e PDF final.
 
 Os testes novos usam executores simulados e não comprovam SQL, concorrência real ou persistência de negócio. Os quatro e2e existentes comprovam somente a conexão, saúde HTTP, parâmetros e acesso ao esquema inicial.

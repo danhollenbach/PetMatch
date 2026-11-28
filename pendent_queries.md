@@ -1,11 +1,12 @@
 # TODO — Queries pendentes
 
-Atualizado em 26/11/2026. São **71 entradas SQL pendentes**: 4 transacionais, 64 de domínio e 3 de foto. Todas continuam vazias; marque cada item somente após implementar e verificar seu contrato.
+Atualizado em 28/11/2026. São **73 entradas SQL pendentes**: 4 transacionais, 64 de domínio, 2 chamadas de procedure e 3 de foto. Todas continuam vazias; marque cada item somente após implementar e verificar seu contrato. Cinco entradas de domínio não são usadas pelo serviço e podem ficar por último (marcadas abaixo).
 
 ## Contratos e arquivos
 
 - [domain.queries.ts](backend/src/api/domain.queries.ts): consultas transacionais e CRUDs das 16 tabelas.
 - [photo.queries.ts](backend/src/api/photo.queries.ts): leitura, gravação e exclusão da foto.
+- [procedure.queries.ts](backend/src/api/procedure.queries.ts): chamadas das procedures de adoção.
 - [Catálogo detalhado](docs/CATALOGO_QUERIES.md): ordem dos parâmetros e colunas retornadas por cada consulta de domínio.
 - [Guia SQL](docs/SQL_BACKEND.md): transações, bloqueios, regras e estrutura binária pendente.
 
@@ -48,9 +49,9 @@ Nenhuma dessas quatro consultas recebe parâmetros ou exige linhas de retorno. O
 ### Pedidos de adoção
 
 - [ ] `pedido_adocao.list` — listar todos os registros de `pedido_adocao`, com todas as colunas e ordenação pela chave.
-- [ ] `pedido_adocao.insert` — inserir registro de pedido de adoção e retornar a linha completa.
-- [ ] `pedido_adocao.update` — atualizar os campos mutáveis de pedido de adoção pela chave completa e retornar a linha atualizada.
-- [ ] `pedido_adocao.delete` — excluir registro de pedido de adoção pela chave completa e retornar a linha removida.
+- [ ] `pedido_adocao.insert` — *não usada: o pedido é aberto por `sp_solicitar_adocao`.*
+- [ ] `pedido_adocao.update` — *não usada: a decisão é feita por `sp_decidir_pedido`.*
+- [ ] `pedido_adocao.delete` — *não usada: pedidos não são excluídos.*
 
 ### Doadores
 
@@ -83,9 +84,9 @@ Nenhuma dessas quatro consultas recebe parâmetros ou exige linhas de retorno. O
 ### Prontuários
 
 - [ ] `prontuario.list` — listar todos os registros de `prontuario`, com todas as colunas e ordenação pela chave.
-- [ ] `prontuario.insert` — inserir registro de prontuário e retornar a linha completa.
+- [ ] `prontuario.insert` — *não usada: o prontuário é aberto pelo trigger `trg_animal_cria_prontuario`.*
 - [ ] `prontuario.update` — atualizar os campos mutáveis de prontuário pela chave completa e retornar a linha atualizada.
-- [ ] `prontuario.delete` — excluir registro de prontuário pela chave completa e retornar a linha removida.
+- [ ] `prontuario.delete` — *não usada: o prontuário sai em cascata com o animal.*
 
 ### Atendimentos
 
@@ -145,6 +146,11 @@ Nenhuma dessas quatro consultas recebe parâmetros ou exige linhas de retorno. O
 | `aplicacao` | `id_prontuario` + `id_vacina` + `dose` |
 | `participa` | `cpf_voluntario` + `id_feira_adocao` |
 
+## Procedures — 2 chamadas
+
+- [ ] `procedure.sp_solicitar_adocao` — chamar a procedure com cpf, email, nome, telefone e id_animal; retornar a linha com `p_id_pedido`.
+- [ ] `procedure.sp_decidir_pedido` — chamar a procedure com id do pedido e decisão; nenhuma linha exigida.
+
 ## Fotos — 3 queries
 
 - [ ] `foto.get` — receber `id_animal`; retornar zero ou uma linha com `id_animal`, `dados` binários, `mime` e `nome`.
@@ -153,14 +159,15 @@ Nenhuma dessas quatro consultas recebe parâmetros ou exige linhas de retorno. O
 
 As consultas de foto dependem da alteração manual do esquema para armazenar os bytes no PostgreSQL. O backend aceita JPEG/PNG de até 5 MiB.
 
-## Outras pendências SQL — fora das 71 queries
+## Outras pendências SQL — fora das 73 queries
 
 - [ ] Criar a estrutura de armazenamento binário da foto, com chave única por animal e FK para ANIMAL.
-- [ ] Criar a View de animais disponíveis e integrar uma consulta dedicada à aplicação.
-- [ ] Criar e integrar a Procedure de aprovação de adoção, definindo suas responsabilidades em relação ao serviço.
-- [ ] Criar os Triggers previstos para adoção, disponibilidade e atualização do peso, compatíveis com as gravações do backend.
-- [ ] Complementar as restrições de integridade no banco conforme as regras do domínio.
-- [ ] Criar os scripts de população com dados fictícios e uma foto real para demonstração.
+- [ ] Integrar as views (`vw_animais_disponiveis`, `vw_resumo_abrigo`, `vw_pedidos_detalhados`) em consultas dedicadas da aplicação. As views já existem.
+- [x] Criar e integrar as Procedures de adoção, definindo suas responsabilidades em relação ao serviço.
+- [x] Criar os Triggers previstos para adoção, disponibilidade e atualização do peso, compatíveis com as gravações do backend.
+- [x] Complementar as restrições de integridade no banco conforme as regras do domínio.
+- [x] Criar o script de população (`backend/database/seed.sql`).
+- [ ] Incluir uma foto real na carga, depois de criar a tabela de foto.
 
 ## Ordem de implementação
 
@@ -168,4 +175,4 @@ As consultas de foto dependem da alteração manual do esquema para armazenar os
 2. Completar as escritas de abrigo/coordenador e animal/prontuário; verificar o cadastro e a persistência após recarregar.
 3. Completar adoção, clínica, vacinação, doações, equipes e feiras.
 4. Implementar o esquema e as queries de foto; validar recuperação após reiniciar a aplicação.
-5. Implementar e integrar View, Procedure, Triggers e carga; testar rollback, concorrência e persistência reais.
+5. Preencher as chamadas de procedure e integrar as views; testar rollback, concorrência e persistência reais com a carga de `seed.sql`.

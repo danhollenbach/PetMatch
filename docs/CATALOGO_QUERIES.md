@@ -6,6 +6,8 @@ O tipo `number` representa INT/SERIAL ou NUMERIC conforme o schema existente; ca
 
 Para bloqueios, cardinalidade, efeitos e ordem dos fluxos, consulte [SQL_BACKEND.md](./SQL_BACKEND.md).
 
+Não são usadas pelo serviço: `prontuario.insert` e `prontuario.delete` (trigger e cascata) e `pedido_adocao.insert`, `pedido_adocao.update` e `pedido_adocao.delete` (procedures). As chamadas das procedures estão em `backend/src/api/procedure.queries.ts` e em [SQL_BACKEND.md](./SQL_BACKEND.md#procedures--2-chamadas).
+
 ## doador
 
 | ID | Parâmetros em ordem | Finalidade | Retorno |
