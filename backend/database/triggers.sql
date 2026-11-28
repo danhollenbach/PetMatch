@@ -159,3 +159,84 @@ AFTER INSERT OR UPDATE OF Peso, Data ON ATENDIMENTO
 FOR EACH ROW
 WHEN (NEW.Peso IS NOT NULL)
 EXECUTE FUNCTION fn_atendimento_atualiza_peso();
+
+-- =====================================================================
+-- ANIMAL: respeitar a capacidade do abrigo
+-- Ocupa vaga todo animal que não está adotado. Bloqueia o cadastro, a
+-- transferência ou a volta de um animal adotado quando o abrigo está lotado.
+-- No CRUD: POST /animals e PATCH /animals/:id (status ou abrigo)
+-- =====================================================================
+
+CREATE FUNCTION fn_animal_respeita_capacidade() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_capacidade ABRIGO.Capacidade%TYPE;
+    v_ocupacao   INT;
+BEGIN
+    IF NEW.Status = 'adotado' THEN
+        RETURN NEW; -- não ocupa vaga
+    END IF;
+
+    -- No UPDATE, só verifica se o animal passa a ocupar vaga neste abrigo
+    IF TG_OP = 'UPDATE'
+       AND OLD.Status <> 'adotado'
+       AND OLD.CNPJ_abrigo = NEW.CNPJ_abrigo THEN
+        RETURN NEW;
+    END IF;
+
+    -- FOR UPDATE: cadastros simultâneos no mesmo abrigo entram em fila
+    SELECT Capacidade INTO v_capacidade
+      FROM ABRIGO
+     WHERE CNPJ = NEW.CNPJ_abrigo
+       FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RETURN NEW; -- abrigo inexistente: a FK é quem reclama
+    END IF;
+
+    SELECT COUNT(*) INTO v_ocupacao
+      FROM ANIMAL
+     WHERE CNPJ_abrigo = NEW.CNPJ_abrigo
+       AND Status <> 'adotado'
+       AND Id <> NEW.Id;
+
+    IF v_ocupacao >= v_capacidade THEN
+        RAISE EXCEPTION 'O abrigo está lotado (%/%).', v_ocupacao, v_capacidade
+            USING ERRCODE = 'check_violation';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_animal_respeita_capacidade
+BEFORE INSERT OR UPDATE OF Status, CNPJ_abrigo ON ANIMAL
+FOR EACH ROW EXECUTE FUNCTION fn_animal_respeita_capacidade();
+
+-- =====================================================================
+-- ABRIGO: a capacidade não pode ficar menor que a ocupação atual
+-- No CRUD: PATCH /shelter/:cnpj
+-- =====================================================================
+
+CREATE FUNCTION fn_abrigo_capacidade_minima() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_ocupacao INT;
+BEGIN
+    SELECT COUNT(*) INTO v_ocupacao
+      FROM ANIMAL
+     WHERE CNPJ_abrigo = NEW.CNPJ
+       AND Status <> 'adotado';
+
+    IF NEW.Capacidade < v_ocupacao THEN
+        RAISE EXCEPTION 'A capacidade não pode ser menor que a ocupação atual (%).', v_ocupacao
+            USING ERRCODE = 'check_violation';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_abrigo_capacidade_minima
+BEFORE UPDATE OF Capacidade ON ABRIGO
+FOR EACH ROW EXECUTE FUNCTION fn_abrigo_capacidade_minima();
