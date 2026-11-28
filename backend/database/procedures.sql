@@ -46,3 +46,35 @@ BEGIN
      WHERE Id = p_id_pedido;
 END;
 $$;
+
+-- =====================================================================
+-- sp_solicitar_adocao: cadastra ou atualiza o adotante e abre o pedido
+-- No CRUD: usar no POST /adoption (formulário "Quero adotar" do animal)
+-- Validações: trg_pedido_exige_animal_disponivel (animal disponível),
+-- ux_pedido_pendente_por_adotante (um pendente por adotante e animal) e
+-- ux_adotante_email (e-mail de outro CPF).
+-- Retorna o Id do pedido criado em p_id_pedido.
+-- =====================================================================
+
+CREATE PROCEDURE sp_solicitar_adocao(
+    p_cpf        CHAR(11),
+    p_email      VARCHAR(120),
+    p_nome       VARCHAR(120),
+    p_telefone   VARCHAR(20),
+    p_id_animal  INT,
+    INOUT p_id_pedido INT DEFAULT NULL
+)
+LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO ADOTANTE (CPF, Email, Nome, Telefone)
+    VALUES (p_cpf, p_email, p_nome, p_telefone)
+    ON CONFLICT (CPF) DO UPDATE
+       SET Email    = EXCLUDED.Email,
+           Nome     = EXCLUDED.Nome,
+           Telefone = EXCLUDED.Telefone;
+
+    INSERT INTO PEDIDO_ADOCAO (Id_animal, CPF_adotante)
+    VALUES (p_id_animal, p_cpf)
+    RETURNING Id INTO p_id_pedido;
+END;
+$$;
