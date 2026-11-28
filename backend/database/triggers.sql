@@ -1,7 +1,3 @@
--- Triggers do PetMatch. Executado depois de schema.sql (02-triggers.sql no Compose).
--- Nomes: funções fn_*, triggers trg_*. Triggers do mesmo evento disparam
--- em ordem alfabética do nome.
-
 -- =====================================================================
 -- ANIMAL 1:1 PRONTUARIO (obrigatório)
 -- Todo animal nasce com um prontuário, e o prontuário só pode ser
@@ -56,3 +52,80 @@ $$;
 CREATE TRIGGER trg_pedido_data_decisao
 BEFORE INSERT OR UPDATE OF Status ON PEDIDO_ADOCAO
 FOR EACH ROW EXECUTE FUNCTION fn_pedido_data_decisao();
+
+-- =====================================================================
+-- PEDIDO_ADOCAO: todo pedido nasce pendente e só para animal disponível
+-- =====================================================================
+CREATE FUNCTION fn_pedido_exige_animal_disponivel() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_status ANIMAL.Status%TYPE;
+BEGIN
+    IF NEW.Status <> 'pendente' THEN
+        RAISE EXCEPTION 'Todo pedido de adoação começa como pendente.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+
+    -- impede que o status do animal mude até o fim da transação
+    SELECT Status INTO v_status
+    FROM ANIMAL
+    WHERE Id = NEW.Id_animal
+    FOR SHARE;
+
+    -- Animal inexistente: a FK é quem reclama
+    IF FOUND AND v_status <> 'disponivel' THEN
+        RAISE EXCEPTION 'O animal % não está disponível para adoção (status: %)',
+            NEW.Id_animal, v_status
+            USING ERRCODE = 'check_violation';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_pedido_exige_animal_disponivel
+BEFORE INSERT ON PEDIDO_ADOCAO
+FOR EACH ROW EXECUTE FUNCTION fn_pedido_exige_animal_disponivel();
+
+-- =====================================================================
+-- PEDIDO_ADOCAO: aprovação adota o animal e reprova os outros pedidos
+-- =====================================================================
+
+CREATE FUNCTION fn_pedido_aprovado_adota_animal() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_status ANIMAL.Status%TYPE;
+BEGIN
+    -- FOR UPDATE: duas aprovações simultâneas do mesmo animal esperam uma pela outra
+    SELECT Status INTO v_status
+      FROM ANIMAL
+     WHERE Id = NEW.Id_animal
+       FOR UPDATE;
+
+    IF v_status NOT IN ('disponivel', 'reservado') THEN
+        RAISE EXCEPTION 'O animal % não pode ser adotado (status: %).',
+            NEW.Id_animal, v_status
+            USING ERRCODE = 'check_violation';
+    END IF;
+
+    UPDATE ANIMAL
+       SET Status = 'adotado'
+     WHERE Id = NEW.Id_animal;
+
+    UPDATE PEDIDO_ADOCAO
+       SET Status = 'reprovado',
+           Data_decisao = NEW.Data_decisao
+     WHERE Id_animal = NEW.Id_animal
+       AND Status = 'pendente'
+       AND Id <> NEW.Id;
+
+    RETURN NULL; -- trigger AFTER: o valor de retorno é ignorado
+END;
+$$;
+
+CREATE TRIGGER trg_pedido_aprovado_adota_animal
+AFTER UPDATE OF Status ON PEDIDO_ADOCAO
+FOR EACH ROW
+WHEN (OLD.Status = 'pendente' AND NEW.Status = 'aprovado')
+EXECUTE FUNCTION fn_pedido_aprovado_adota_animal();
+    
