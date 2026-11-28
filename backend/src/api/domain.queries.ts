@@ -1,6 +1,6 @@
 import { keys, schemas, tables, type Table } from './schema.js';
 
-/** Preencha SOMENTE as strings vazias. Contratos detalhados: docs/SQL_BACKEND.md. */
+/** Preencha SOMENTE as strings vazias. Contrato resumido: AGENTS.md (raiz). */
 export interface Query {
   id: string;
   sql: string;

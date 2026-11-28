@@ -277,12 +277,8 @@ em cascata, e os pedidos são abertos e decididos por `sp_solicitar_adocao` e
 `SQL_NOT_IMPLEMENTED` e a lista de queries necessárias, antes de iniciar qualquer
 alteração. A conexão saudável em `/health/database` não libera os cadastros por si só.
 
-- [Guia de implementação SQL](docs/SQL_BACKEND.md): ordem de trabalho, transações,
-  bloqueio para concorrência, regras e futura estrutura binária.
-- [Catálogo de queries](docs/CATALOGO_QUERIES.md): parâmetros ordenados e retornos
-  das 64 consultas de domínio.
-- [Queries pendentes](pendent_queries.md): checklist das 73 entradas SQL do backend.
-- [Contrato da API](docs/API.md): rotas, corpos, erros e operações permitidas.
+- [AGENTS.md](AGENTS.md): resumo do banco, do backend, do contrato das queries,
+  das rotas da API e das pendências.
 - [TODO atualizado](TODO.md): código pronto e pendências de persistência/entrega.
 
 Com PostgreSQL e Nest iniciados, em outro terminal:

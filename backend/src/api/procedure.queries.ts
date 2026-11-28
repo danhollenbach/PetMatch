@@ -2,7 +2,7 @@ import type { Query } from './domain.queries.js';
 
 /**
  * Chamadas das procedures de backend/database/procedures.sql.
- * Preencha SOMENTE as strings vazias. Contratos detalhados: docs/SQL_BACKEND.md.
+ * Preencha SOMENTE as strings vazias. Contrato resumido: AGENTS.md (raiz).
  * As regras de negócio dessas operações ficam no banco (procedure + triggers);
  * o serviço só valida a entrada, chama a procedure e relê o resultado.
  */

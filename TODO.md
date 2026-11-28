@@ -19,7 +19,7 @@ Implementação concluída nesta etapa (código, sem SQL):
 - [x] Builds de backend/frontend; 93 testes automatizados e 4 e2e existentes com PostgreSQL real passaram em 26/11/2026.
 - [x] Navegador verificado: carga inicial mostra SQL pendente e seus identificadores, sem fingir banco vazio ou sucesso.
 - [x] Commits separados com até 200 linhas somadas (adições + remoções), padrão semântico e sufixo ` (🤖)`.
-- [x] Criar [pendent_queries.md](pendent_queries.md) com uma caixa de seleção para cada uma das 71 queries, descrições e ordem de implementação.
+- [x] Documentar o contrato das queries pendentes (hoje resumido em [AGENTS.md](AGENTS.md)).
 
 Próximas ações de implementação manual:
 
@@ -27,12 +27,12 @@ Próximas ações de implementação manual:
 - [ ] Preencher as 16 consultas `list`; junto das 4 transacionais, elas liberam `GET /api/dados` e a carga inicial do frontend.
 - [ ] Preencher as 48 entradas de escrita do catálogo (16 `insert`, 16 `update`, 16 `delete`), respeitando as operações permitidas pelos serviços; começar por abrigo/coordenador e animal/prontuário.
 - [ ] Alterar o esquema para foto binária e preencher `foto.get`, `foto.save`, `foto.delete`.
-- [ ] Implementar e integrar View, Procedure e Triggers, compatibilizando responsabilidades com o serviço.
-- [ ] Criar carga e validar persistência, rollback e concorrência reais; depois revisar modelos e PDF final.
+- [ ] Preencher as 2 chamadas `CALL` em `procedure.queries.ts` (View, Procedure, Triggers e carga já existem; ver seção 6).
+- [ ] Validar persistência, rollback e concorrência reais com a carga; depois revisar modelos e PDF final.
 
-Controle das queries: **0/71 implementadas**, sendo 4 transacionais, 64 de domínio e 3 de foto. O acompanhamento individual está em [pendent_queries.md](pendent_queries.md); este TODO mantém os marcos gerais. View, Procedure, Triggers, alteração de esquema e carga são pendências adicionais, fora dessa contagem.
+Controle das queries: **0/73 implementadas**, sendo 4 transacionais, 64 de domínio (5 não usadas pelo serviço), 2 chamadas de procedure e 3 de foto. A alteração de esquema da foto é pendência adicional.
 
-Guias: [checklist de queries](pendent_queries.md), [contratos SQL e ordem de trabalho](docs/SQL_BACKEND.md), [64 consultas com parâmetros e retornos](docs/CATALOGO_QUERIES.md), [rotas e regras da API](docs/API.md). Os itens abaixo marcados como código concluído não significam que os critérios de persistência já foram demonstrados.
+Guia: [AGENTS.md](AGENTS.md) (banco, backend, contrato das queries e rotas). Os itens abaixo marcados como código concluído não significam que os critérios de persistência já foram demonstrados.
 
 Entregas já registradas no Git:
 
@@ -52,7 +52,7 @@ Entregas recentes de implementação e documentação:
 | `e3abc57`, `61db393`, `3280ad9`, `a75f1a7` | Guia SQL, catálogo das consultas, contrato da API e READMEs atualizados. |
 | `ba3dc21` | Cancelamento da carga inicial e limpeza do estado da foto após alteração confirmada. |
 | `3dafd11`, `cfbdb21` | Separação no TODO entre código implementado e SQL/validação real pendentes. |
-| `2d6a39d` | Checklist individual das 71 queries em `pendent_queries.md`. |
+| `2d6a39d` | Checklist individual das queries (substituído pelo resumo em `AGENTS.md`). |
 
 Base documental já disponível:
 
@@ -260,7 +260,7 @@ Reaproveitar o documento existente como base da entrega final. Introdução, mod
 - [ ] Verificar a legibilidade dos diagramas no PDF final, especialmente o MER atualmente comprimido junto à introdução na página 1.
 - [x] Documentar no README a instalação das dependências, configuração do ambiente, criação do banco, execução do NestJS, diagnóstico da conexão e comandos de teste.
 - [x] Atualizar os READMEs com execução integrada, sessão de demonstração, erros de SQL pendente e links para os contratos da API.
-- [x] Documentar finalidade, parâmetros e retornos das queries e criar o checklist individual em `pendent_queries.md`.
+- [x] Documentar finalidade, parâmetros e retornos das queries (resumo em `AGENTS.md`).
 - [ ] Complementar o README com os scripts de população e um roteiro de demonstração dos CRUDs com persistência real.
 - [ ] Confirmar SQL e código final disponíveis no GitHub.
 - [x] Versionar o documento em `docs/` e o TODO; ambos constam no commit `6065f6e`. As atualizações de Docker e conexão foram incluídas nos dois commits registrados acima.
