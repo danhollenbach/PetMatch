@@ -108,10 +108,19 @@ O primeiro comando valida a configuração sem imprimir a senha. O segundo baixa
 imagem se necessário, cria o volume de dados e aguarda o banco ficar saudável.
 O serviço `postgres` deve aparecer como `healthy`.
 
-Na primeira inicialização de um volume vazio, o arquivo
-`backend/database/schema.sql` é executado automaticamente, criando as 16 tabelas.
-O arquivo é montado somente para leitura; os dados ficam no volume
-`petmatch_postgres_data`, separado do código.
+Na primeira inicialização de um volume vazio, os scripts de `backend/database/`
+são executados automaticamente, nesta ordem:
+
+| Ordem | Arquivo | Conteúdo |
+| --- | --- | --- |
+| 01 | `schema.sql` | 16 tabelas, CHECKs, FKs com `ON DELETE` e índices |
+| 02 | `triggers.sql` | Regras de integridade e de negócio (prontuário, adoção, peso, capacidade) |
+| 03 | `views.sql` | `vw_animais_disponiveis`, `vw_resumo_abrigo`, `vw_pedidos_detalhados` |
+| 04 | `procedures.sql` | `sp_decidir_pedido`, `sp_solicitar_adocao` |
+
+Cada objeto traz no cabeçalho a rota do CRUD que deve usá-lo. Os arquivos são
+montados somente para leitura; os dados ficam no volume `petmatch_postgres_data`,
+separado do código.
 
 ### 3. Conferir as tabelas e executar SQL
 
@@ -179,7 +188,7 @@ quiser descartar o banco e reconstruí-lo do zero.
   livre em `POSTGRES_PORT`, execute `docker compose up -d --wait` e reinicie o NestJS.
   Use a mesma porta na ferramenta gráfica. Dentro do container, o banco continua
   usando `5432`.
-- **Alterou o `schema.sql`:** reiniciar o container não reaplica o arquivo. Use
+- **Alterou algum script de `backend/database/`:** reiniciar o container não reaplica o arquivo. Use
   scripts incrementais de alteração no banco existente; a inicialização automática
   só ocorre com o volume vazio. Não execute novamente todo o script de criação
   sobre as tabelas existentes.

@@ -94,36 +94,42 @@ Critério de conclusão: o usuário consegue executar as operações pela interf
 5. Implementar uma funcionalidade envolvendo várias tabelas
 
 Uma boa candidata é aprovar um pedido de adoção:
-- [ ] Localizar o pedido e o animal associado.
-- [ ] Validar que o pedido está pendente e o animal está disponível.
-- [ ] Atualizar o status e a data de decisão do pedido.
-- [ ] Atualizar o status do animal para adotado.
-- [ ] Definir o destino dos outros pedidos pendentes para o mesmo animal.
-- [ ] Executar as alterações de forma atômica.
-- [ ] Impedir que duas aprovações concorrentes produzam adoções conflitantes.
+- [x] Localizar o pedido e o animal associado (`sp_decidir_pedido`).
+- [x] Validar que o pedido está pendente (`sp_decidir_pedido`) e o animal está disponível ou reservado (`trg_pedido_aprovado_adota_animal`).
+- [x] Atualizar o status e a data de decisão do pedido (procedure + `trg_pedido_data_decisao`).
+- [x] Atualizar o status do animal para adotado (`trg_pedido_aprovado_adota_animal`).
+- [x] Definir o destino dos outros pedidos pendentes para o mesmo animal: são reprovados na mesma data.
+- [x] Executar as alterações de forma atômica: `CALL` e triggers rodam na mesma transação.
+- [x] Impedir que duas aprovações concorrentes produzam adoções conflitantes: a procedure trava animal e pedido nessa ordem; a segunda aprovação espera e recebe "já foi decidido". Testado com duas sessões simultâneas.
 - [ ] Disponibilizar a ação na interface.
-- [ ] Demonstrar que uma falha não deixa apenas parte das alterações gravada.
+- [ ] Demonstrar que uma falha não deixa apenas parte das alterações gravada. Testado no `psql` (erro depois do `CALL` desfaz tudo); falta demonstrar pela aplicação.
 Critério de conclusão: uma ação do usuário modifica corretamente PEDIDO_ADOCAO e ANIMAL, mantendo as relações válidas.
 
 6. Criar e utilizar View, Procedure e Trigger
 
-O MER já prevê triggers para marcar o animal como adotado após aprovação e bloquear pedidos para animais indisponíveis. Também registra a atualização do peso do prontuário pelo atendimento. Essas anotações documentam regras, mas não equivalem a objetos SQL implementados. O enunciado exige pelo menos um Trigger; implementar as regras prometidas no MER ou revisar explicitamente o modelo para refletir a solução adotada.
+Implementado em 28/11/2026 (branch `feat/objetos-sql`) em `backend/database/triggers.sql`, `views.sql` e `procedures.sql`. Cada objeto indica no cabeçalho a rota do CRUD que deve usá-lo.
 
-| Recurso | Proposta ou regra documentada | Demonstração |
+| Recurso | Objeto | Uso previsto no CRUD |
 | --- | --- | --- |
-| View | Proposta: `vw_animais_disponiveis`, reunindo animal e informações do abrigo | Listagem de animais disponíveis consultando a View |
-| Procedure | Proposta: `aprovar_adocao`, coordenando a decisão sobre o pedido em transação | Ação na interface que chama a Procedure pelo backend |
-| Trigger de adoção | Previsto no MER: aprovação de pedido marca o animal como adotado | Aprovar pedido e mostrar a alteração automática do animal |
-| Trigger de disponibilidade | Previsto no MER: bloquear pedido para animal indisponível | Tentar registrar pedido inválido e mostrar a rejeição |
-| Atualização de peso | Regra do MER; proposta de implementação por Trigger após atendimento com peso informado | Registrar atendimento e mostrar a atualização do prontuário |
+| Trigger (MER) | `trg_pedido_exige_animal_disponivel`: todo pedido nasce pendente e só para animal disponível | `POST /adoption` |
+| Trigger (MER) | `trg_pedido_aprovado_adota_animal`: aprovação marca o animal como adotado e reprova os outros pendentes | via `sp_decidir_pedido` |
+| Trigger (MER) | `trg_atendimento_atualiza_peso`: peso do atendimento mais recente vira o peso do prontuário | `POST /service` |
+| Trigger | `trg_animal_respeita_capacidade` e `trg_abrigo_capacidade_minima`: lotação do abrigo | `POST/PATCH /animals`, `PATCH /shelter/:cnpj` |
+| Procedure | `sp_decidir_pedido(id, decisao)` | `PATCH /adoption/:id/decisao` |
+| Procedure | `sp_solicitar_adocao(cpf, email, nome, telefone, id_animal)` | `POST /adoption` |
+| View | `vw_animais_disponiveis` | `GET /animals?status=disponivel` (catálogo) |
+| View | `vw_resumo_abrigo` | `GET /shelter`, `GET /shelter/:cnpj/resumo` |
+| View | `vw_pedidos_detalhados` | `GET /shelter/:cnpj/pedidos` |
+
+Divisão de responsabilidades: triggers guardam regras que valem para qualquer caminho; procedures coordenam operações com várias etapas e travas; o backend só chama e traduz os erros (`23514`, `23505`, `23503` e `P0002`).
 
 
-- [ ] Versionar a criação dos três objetos SQL.
-- [ ] Integrar a View a uma consulta da aplicação.
-- [ ] Criar uma Procedure do SGBD e demonstrar sua chamada.
-- [ ] Criar o Trigger e definir precisamente quando ele deve agir.
-- [ ] Definir a divisão de responsabilidades entre Procedure e triggers de adoção, incluindo rejeição de aprovações incompatíveis e tratamento de concorrência.
-- [ ] Evitar regras duplicadas e contraditórias entre backend, Procedure e Trigger.
+- [x] Versionar a criação dos três objetos SQL.
+- [ ] Integrar a View a uma consulta da aplicação (pendente: backend).
+- [ ] Criar uma Procedure do SGBD e demonstrar sua chamada. Criada; falta a chamada pelo backend.
+- [x] Criar o Trigger e definir precisamente quando ele deve agir.
+- [x] Definir a divisão de responsabilidades entre Procedure e triggers de adoção, incluindo rejeição de aprovações incompatíveis e tratamento de concorrência.
+- [ ] Evitar regras duplicadas e contraditórias entre backend, Procedure e Trigger. Banco concluído; o backend não deve repetir essas validações.
 - [ ] Preparar exemplos de antes e depois para apresentação.
 Critério de conclusão: os três recursos existem no banco e seu uso pode ser demonstrado. A exigência é de utilização, portanto vale mostrar mais que os comandos de criação.
 
