@@ -4,7 +4,8 @@ import { check, capacity, noHistory, assertKeys } from './rules.js';
 import { object, validate, past } from './schema.js';
 import { type UnitOfWork, writes } from './repository.js';
 
-export const animalWrites = writes(['animal','insert','update','delete'], ['prontuario','insert','update','delete']);
+// PRONTUARIO nasce pelo trigger trg_animal_cria_prontuario e sai pelo ON DELETE CASCADE do animal.
+export const animalWrites = writes(['animal','insert','update','delete'], ['prontuario','update']);
 export const animalDeleteWrites = [...animalWrites, photoQueries.delete];
 export async function saveAnimal(u: UnitOfWork, input: unknown, id?: number) {
   const body = object(input);
@@ -34,7 +35,11 @@ export async function saveAnimal(u: UnitOfWork, input: unknown, id?: number) {
     return u.update('animal', { ...data, id: old.id });
   }
   const animal = await u.insert('animal', data);
-  await u.insert('prontuario', { ...pront, id_animal: animal.id });
+  // O trigger trg_animal_cria_prontuario já abriu o prontuário; relê para obter o Id e completa os dados.
+  await u.refresh('prontuario');
+  const created = u.db.prontuario.find(p => p.id_animal === animal.id);
+  check(created, 'O banco não criou o prontuário do animal.');
+  await u.update('prontuario', { ...pront, id: created.id, id_animal: animal.id });
   return animal;
 }
 export async function deleteAnimal(u: UnitOfWork, id: number) {
@@ -42,8 +47,10 @@ export async function deleteAnimal(u: UnitOfWork, id: number) {
   check(animal.status !== 'adotado', 'Não é permitido excluir animal adotado.');
   const record = noHistory(u, id);
   await u.execute(photoQueries.delete, [id]);
-  if (record) await u.remove('prontuario', record);
-  return u.remove('animal', animal);
+  // O prontuário (sem histórico, garantido por noHistory) sai pelo ON DELETE CASCADE.
+  const removed = await u.remove('animal', animal);
+  if (record) u.discard('prontuario', record);
+  return removed;
 }
 export const shelterWrites = writes(['abrigo','insert','update'], ['voluntario','insert','update'], ['atua','insert']);
 export async function registerShelter(u: UnitOfWork, input: unknown) {

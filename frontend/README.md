@@ -63,8 +63,7 @@ O perfil do animal permite enviar/substituir/remover foto JPEG/PNG de até 5 MiB
 Sem foto, usa a ilustração de espécie; falhas e queries pendentes têm mensagem.
 A API de foto aguarda alteração manual do esquema e implementação das queries.
 
-Consulte [API.md](../docs/API.md), [SQL_BACKEND.md](../docs/SQL_BACKEND.md) e
-[TODO.md](../TODO.md) para contratos e pendências. Build e lint:
+Consulte [AGENTS.md](../AGENTS.md) e [TODO.md](../TODO.md) para contratos e pendências. Build e lint:
 
 ```bash
 npm run build

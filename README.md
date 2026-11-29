@@ -108,10 +108,20 @@ O primeiro comando valida a configuração sem imprimir a senha. O segundo baixa
 imagem se necessário, cria o volume de dados e aguarda o banco ficar saudável.
 O serviço `postgres` deve aparecer como `healthy`.
 
-Na primeira inicialização de um volume vazio, o arquivo
-`backend/database/schema.sql` é executado automaticamente, criando as 16 tabelas.
-O arquivo é montado somente para leitura; os dados ficam no volume
-`petmatch_postgres_data`, separado do código.
+Na primeira inicialização de um volume vazio, os scripts de `backend/database/`
+são executados automaticamente, nesta ordem:
+
+| Ordem | Arquivo | Conteúdo |
+| --- | --- | --- |
+| 01 | `schema.sql` | 16 tabelas, CHECKs, FKs com `ON DELETE` e índices |
+| 02 | `triggers.sql` | Regras de integridade e de negócio (prontuário, adoção, peso, capacidade) |
+| 03 | `views.sql` | `vw_animais_disponiveis`, `vw_resumo_abrigo`, `vw_pedidos_detalhados` |
+| 04 | `procedures.sql` | `sp_decidir_pedido`, `sp_solicitar_adocao` |
+| 05 | `seed.sql` | Carga de demonstração: 10 abrigos, 30 animais, 15 pedidos e as associações |
+
+Cada objeto traz no cabeçalho a rota do CRUD que deve usá-lo. Os arquivos são
+montados somente para leitura; os dados ficam no volume `petmatch_postgres_data`,
+separado do código.
 
 ### 3. Conferir as tabelas e executar SQL
 
@@ -131,7 +141,8 @@ SELECT COUNT(*) FROM animal;
 ```
 
 `\dt` lista as 16 tabelas, `\d animal` mostra sua estrutura e `\q` sai do terminal.
-O esquema inicial não inclui dados de exemplo, portanto a contagem começa em zero.
+A carga de demonstração (`seed.sql`) cria 30 animais, então a contagem começa em 30.
+Para um banco vazio, comente o bloco de `05-seed.sql` no `compose.yaml` antes de criar o volume.
 Os nomes SQL sem aspas são apresentados em minúsculas pelo PostgreSQL.
 
 Para conectar uma ferramenta gráfica ou o backend executado no computador:
@@ -179,13 +190,16 @@ quiser descartar o banco e reconstruí-lo do zero.
   livre em `POSTGRES_PORT`, execute `docker compose up -d --wait` e reinicie o NestJS.
   Use a mesma porta na ferramenta gráfica. Dentro do container, o banco continua
   usando `5432`.
-- **Alterou o `schema.sql`:** reiniciar o container não reaplica o arquivo. Use
+- **Alterou algum script de `backend/database/`:** reiniciar o container não reaplica o arquivo. Use
   scripts incrementais de alteração no banco existente; a inicialização automática
   só ocorre com o volume vazio. Não execute novamente todo o script de criação
   sobre as tabelas existentes.
 - **Alterou usuário, banco ou senha no `.env`:** essas variáveis inicializam um
   banco novo; não renomeiam banco/usuário nem trocam a senha do banco já criado.
   Altere o banco existente por SQL ou mantenha os valores originais do `.env`.
+- **Recriar o banco do zero (scripts novos ou carga original):** `docker compose down -v`
+  e depois `docker compose up -d --wait`. O `-v` apaga o volume e todos os dados locais;
+  os cinco scripts rodam de novo na criação.
 - **Falha na criação inicial:** consulte os logs e corrija o SQL. Um volume
   parcialmente inicializado não volta a executar automaticamente o script; avalie
   uma correção SQL ou a recriação apenas se não houver dados a preservar.
@@ -252,17 +266,19 @@ sem expor credenciais ou detalhes internos do driver.
 
 A API de domínio está em `backend/src/api`: validações, regras de negócio,
 repositório, transações, associações e foto. Os endpoints de exemplo gerados
-pelo Nest foram retirados do AppModule. O esquema existente foi preservado.
+pelo Nest foram retirados do AppModule. Os fluxos de animal e de adoção usam os
+triggers e as procedures do banco (`backend/database/`) em vez de repetir essas
+gravações: o prontuário é aberto por trigger, a exclusão do animal leva o prontuário
+em cascata, e os pedidos são abertos e decididos por `sp_solicitar_adocao` e
+`sp_decidir_pedido`.
 
-**Todo SQL novo está vazio para implementação manual.** As rotas retornam 501
+**As consultas do backend estão vazias para implementação manual**
+(`domain.queries.ts`, `procedure.queries.ts` e `photo.queries.ts`). As rotas retornam 501
 `SQL_NOT_IMPLEMENTED` e a lista de queries necessárias, antes de iniciar qualquer
 alteração. A conexão saudável em `/health/database` não libera os cadastros por si só.
 
-- [Guia de implementação SQL](docs/SQL_BACKEND.md): ordem de trabalho, transações,
-  bloqueio para concorrência, regras e futura estrutura binária.
-- [Catálogo de queries](docs/CATALOGO_QUERIES.md): parâmetros ordenados e retornos
-  das 64 consultas de domínio.
-- [Contrato da API](docs/API.md): rotas, corpos, erros e operações permitidas.
+- [AGENTS.md](AGENTS.md): resumo do banco, do backend, do contrato das queries,
+  das rotas da API e das pendências.
 - [TODO atualizado](TODO.md): código pronto e pendências de persistência/entrega.
 
 Com PostgreSQL e Nest iniciados, em outro terminal:

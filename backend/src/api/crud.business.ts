@@ -62,12 +62,13 @@ export async function saveSimple<K extends Table>(u: UnitOfWork, table: K, input
   }
   return old ? u.update(table, data) : u.insert(table, data);
 }
-// Dependências históricas não são apagadas silenciosamente por CRUD genérico.
+// Históricos bloqueiam a exclusão (ON DELETE RESTRICT em schema.sql). As demais
+// dependências seguem o banco: vínculos e feiras saem em cascata e a doação de um
+// doador excluído fica anônima (ON DELETE SET NULL).
 const references: Partial<Record<Table, [Table, string, string][]>> = {
-  abrigo: [['animal','cnpj_abrigo','cnpj'],['doacao','cnpj_abrigo','cnpj'],['feira_adocao','cnpj_abrigo','cnpj'],['atua','cnpj_abrigo','cnpj'],['vinculo','cnpj_abrigo','cnpj']],
-  voluntario: [['atua','cpf_voluntario','cpf'],['participa','cpf_voluntario','cpf']],
-  veterinario: [['vinculo','cpf_veterinario','cpf'],['atendimento','cpf_veterinario','cpf']],
-  adotante: [['pedido_adocao','cpf_adotante','cpf']], doador: [['doacao','documento_doador','documento']],
+  abrigo: [['animal','cnpj_abrigo','cnpj'],['doacao','cnpj_abrigo','cnpj']],
+  veterinario: [['atendimento','cpf_veterinario','cpf']],
+  adotante: [['pedido_adocao','cpf_adotante','cpf']],
   vacina: [['aplicacao','id_vacina','id']],
 };
 export function deleteSimple<K extends Table>(u: UnitOfWork, table: K, key: Partial<Row<K>>) {

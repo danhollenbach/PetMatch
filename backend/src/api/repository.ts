@@ -42,6 +42,19 @@ export class UnitOfWork {
     return row;
   }
   execute(query: Query, params: unknown[]) { return this.run(query, params); }
+  /** Relê tabelas inteiras quando triggers ou procedures alteraram linhas que o serviço não gravou diretamente. */
+  async refresh(...names: Table[]) {
+    for (const table of names) {
+      const result = await this.run(query(table, 'list'));
+      (this.db[table] as unknown[]) = result.rows.map(row => normalize(table, row));
+    }
+  }
+  /** Tira do snapshot uma linha removida pelo banco (ON DELETE CASCADE), sem consultar de novo. */
+  discard<K extends Table>(table: K, data: Partial<Row<K>>) {
+    const rows = this.db[table] as Row<K>[];
+    const index = rows.findIndex(item => keys[table].every(name => item[name as keyof Row<K>] === data[name as keyof Row<K>]));
+    if (index >= 0) rows.splice(index, 1);
+  }
   insert<K extends Table>(table: K, data: Partial<Row<K>>) { return this.write(table, 'insert', data); }
   update<K extends Table>(table: K, data: Row<K>) { this.require(table, data); return this.write(table, 'update', data); }
   remove<K extends Table>(table: K, data: Partial<Row<K>>) { this.require(table, data); return this.write(table, 'delete', data); }

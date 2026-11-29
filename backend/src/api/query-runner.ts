@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, InternalServerErrorException, NotImplementedException, ServiceUnavailableException } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException, NotFoundException, NotImplementedException, ServiceUnavailableException } from '@nestjs/common';
 import type { PoolClient, QueryResultRow } from 'pg';
 import { DatabaseService } from '../database/database.service.js';
 import { type Query, transactionQueries as tx } from './domain.queries.js';
@@ -8,9 +8,19 @@ export function preflight(queries: Query[]) {
   if (missing.length) throw new NotImplementedException({ code: 'SQL_NOT_IMPLEMENTED',
     message: 'As consultas desta operação ainda precisam ser implementadas.', queries: missing });
 }
+// Mensagens das restrições do banco que o usuário pode provocar pela interface.
+const constraintMessages: Record<string, string> = {
+  ux_pedido_pendente_por_adotante: 'Já existe pedido pendente deste adotante para o animal.',
+  ux_pedido_aprovado_por_animal: 'Este animal já possui um pedido aprovado.',
+  ux_adotante_email: 'Este e-mail já está cadastrado para outro CPF.',
+};
 export function databaseError(error: unknown): never {
-  const code = (error as { code?: string })?.code;
-  if (['23505','23503','23514','40001','40P01'].includes(code ?? '')) {
+  const { code, constraint, message } = (error ?? {}) as { code?: string; constraint?: string; message?: string };
+  if (constraint && constraintMessages[constraint]) throw new ConflictException(constraintMessages[constraint]);
+  // RAISE EXCEPTION dos triggers e procedures (sem restrição associada): a mensagem já é para o usuário.
+  if (code === 'P0002' && message) throw new NotFoundException(message);
+  if (code === '23514' && !constraint && message) throw new ConflictException(message);
+  if (['23505','23503','23514','23001','40001','40P01'].includes(code ?? '')) {
     throw new ConflictException('Conflito de dados. Recarregue e confira vínculos e valores únicos.');
   }
   throw new ServiceUnavailableException('Não foi possível concluir a operação no banco de dados.');

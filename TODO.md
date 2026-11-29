@@ -19,7 +19,7 @@ Implementação concluída nesta etapa (código, sem SQL):
 - [x] Builds de backend/frontend; 93 testes automatizados e 4 e2e existentes com PostgreSQL real passaram em 26/11/2026.
 - [x] Navegador verificado: carga inicial mostra SQL pendente e seus identificadores, sem fingir banco vazio ou sucesso.
 - [x] Commits separados com até 200 linhas somadas (adições + remoções), padrão semântico e sufixo ` (🤖)`.
-- [x] Criar [pendent_queries.md](pendent_queries.md) com uma caixa de seleção para cada uma das 71 queries, descrições e ordem de implementação.
+- [x] Documentar o contrato das queries pendentes (hoje resumido em [AGENTS.md](AGENTS.md)).
 
 Próximas ações de implementação manual:
 
@@ -27,12 +27,12 @@ Próximas ações de implementação manual:
 - [ ] Preencher as 16 consultas `list`; junto das 4 transacionais, elas liberam `GET /api/dados` e a carga inicial do frontend.
 - [ ] Preencher as 48 entradas de escrita do catálogo (16 `insert`, 16 `update`, 16 `delete`), respeitando as operações permitidas pelos serviços; começar por abrigo/coordenador e animal/prontuário.
 - [ ] Alterar o esquema para foto binária e preencher `foto.get`, `foto.save`, `foto.delete`.
-- [ ] Implementar e integrar View, Procedure e Triggers, compatibilizando responsabilidades com o serviço.
-- [ ] Criar carga e validar persistência, rollback e concorrência reais; depois revisar modelos e PDF final.
+- [ ] Preencher as 2 chamadas `CALL` em `procedure.queries.ts` (View, Procedure, Triggers e carga já existem; ver seção 6).
+- [ ] Validar persistência, rollback e concorrência reais com a carga; depois revisar modelos e PDF final.
 
-Controle das queries: **0/71 implementadas**, sendo 4 transacionais, 64 de domínio e 3 de foto. O acompanhamento individual está em [pendent_queries.md](pendent_queries.md); este TODO mantém os marcos gerais. View, Procedure, Triggers, alteração de esquema e carga são pendências adicionais, fora dessa contagem.
+Controle das queries: **0/73 implementadas**, sendo 4 transacionais, 64 de domínio (5 não usadas pelo serviço), 2 chamadas de procedure e 3 de foto. A alteração de esquema da foto é pendência adicional.
 
-Guias: [checklist de queries](pendent_queries.md), [contratos SQL e ordem de trabalho](docs/SQL_BACKEND.md), [64 consultas com parâmetros e retornos](docs/CATALOGO_QUERIES.md), [rotas e regras da API](docs/API.md). Os itens abaixo marcados como código concluído não significam que os critérios de persistência já foram demonstrados.
+Guia: [AGENTS.md](AGENTS.md) (banco, backend, contrato das queries e rotas). Os itens abaixo marcados como código concluído não significam que os critérios de persistência já foram demonstrados.
 
 Entregas já registradas no Git:
 
@@ -52,7 +52,7 @@ Entregas recentes de implementação e documentação:
 | `e3abc57`, `61db393`, `3280ad9`, `a75f1a7` | Guia SQL, catálogo das consultas, contrato da API e READMEs atualizados. |
 | `ba3dc21` | Cancelamento da carga inicial e limpeza do estado da foto após alteração confirmada. |
 | `3dafd11`, `cfbdb21` | Separação no TODO entre código implementado e SQL/validação real pendentes. |
-| `2d6a39d` | Checklist individual das 71 queries em `pendent_queries.md`. |
+| `2d6a39d` | Checklist individual das queries (substituído pelo resumo em `AGENTS.md`). |
 
 Base documental já disponível:
 
@@ -150,39 +150,44 @@ Critério de conclusão: o usuário consegue executar as operações pela interf
 
 5. Implementar uma funcionalidade envolvendo várias tabelas
 
-A aprovação de adoção foi implementada e testada com executor simulado; as garantias no PostgreSQL ainda precisam ser demonstradas:
-- [x] Localizar o pedido e o animal associado.
-- [x] Validar que o pedido está pendente e o animal está disponível.
-- [x] Atualizar o status e a data de decisão do pedido.
-- [x] Atualizar o status do animal para adotado.
-- [x] Definir o destino dos outros pedidos pendentes para o mesmo animal.
-- [x] Coordenar as alterações no mesmo cliente/transação, com preflight e contrato de lock comum.
-- [ ] Implementar o SQL transacional e demonstrar atomicidade das alterações no PostgreSQL.
-- [ ] Implementar o bloqueio SQL e testar duas aprovações concorrentes, comprovando uma única adoção aprovada.
+A aprovação de adoção é feita pela procedure `sp_decidir_pedido` com o trigger `trg_pedido_aprovado_adota_animal`, chamados pelo backend dentro da transação com lock comum:
+- [x] Localizar o pedido e o animal associado (`sp_decidir_pedido`).
+- [x] Validar que o pedido está pendente (`sp_decidir_pedido`) e o animal está disponível ou reservado (`trg_pedido_aprovado_adota_animal`).
+- [x] Atualizar o status e a data de decisão do pedido (procedure + `trg_pedido_data_decisao`).
+- [x] Atualizar o status do animal para adotado (`trg_pedido_aprovado_adota_animal`).
+- [x] Definir o destino dos outros pedidos pendentes para o mesmo animal: são reprovados na mesma data.
+- [x] Executar as alterações de forma atômica: `CALL` e triggers rodam na mesma transação. Testado no `psql`.
+- [x] Impedir que duas aprovações concorrentes produzam adoções conflitantes: a procedure trava animal e pedido nessa ordem; a segunda aprovação espera e recebe "já foi decidido". Testado com duas sessões simultâneas.
 - [x] Disponibilizar a ação na interface.
-- [ ] Demonstrar que uma falha não deixa apenas parte das alterações gravada.
+- [ ] Implementar o SQL transacional do backend (`transactionQueries`) e demonstrar pela aplicação que uma falha não deixa apenas parte das alterações gravada.
 Critério de conclusão: uma ação do usuário modifica corretamente PEDIDO_ADOCAO e ANIMAL, mantendo as relações válidas.
 
 6. Criar e utilizar View, Procedure e Trigger
 
-O MER já prevê triggers para marcar o animal como adotado após aprovação e bloquear pedidos para animais indisponíveis. Também registra a atualização do peso do prontuário pelo atendimento. Essas anotações documentam regras, mas não equivalem a objetos SQL implementados. O enunciado exige pelo menos um Trigger; implementar as regras prometidas no MER ou revisar explicitamente o modelo para refletir a solução adotada.
+Implementado em 28/11/2026 (branch `feat/objetos-sql`) em `backend/database/triggers.sql`, `views.sql` e `procedures.sql`. Cada objeto indica no cabeçalho onde é usado no CRUD. Os fluxos de animal e de adoção do backend foram ajustados para usar esses objetos sem repetir as gravações.
 
-| Recurso | Proposta ou regra documentada | Demonstração |
+| Recurso | Objeto | Uso no CRUD |
 | --- | --- | --- |
-| View | Proposta: `vw_animais_disponiveis`, reunindo animal e informações do abrigo | Listagem de animais disponíveis consultando a View |
-| Procedure | Proposta: `aprovar_adocao`, coordenando a decisão sobre o pedido em transação | Ação na interface que chama a Procedure pelo backend |
-| Trigger de adoção | Previsto no MER: aprovação de pedido marca o animal como adotado | Aprovar pedido e mostrar a alteração automática do animal |
-| Trigger de disponibilidade | Previsto no MER: bloquear pedido para animal indisponível | Tentar registrar pedido inválido e mostrar a rejeição |
-| Atualização de peso | Regra do MER; proposta de implementação por Trigger após atendimento com peso informado | Registrar atendimento e mostrar a atualização do prontuário |
+| Trigger | `trg_animal_cria_prontuario` / `trg_prontuario_bloqueia_exclusao`: prontuário 1:1 obrigatório | `POST /api/animais` (o serviço completa o prontuário criado); `DELETE /api/animais/:id` (cascata) |
+| Trigger (MER) | `trg_pedido_exige_animal_disponivel`: todo pedido nasce pendente e só para animal disponível | via `sp_solicitar_adocao` |
+| Trigger (MER) | `trg_pedido_aprovado_adota_animal`: aprovação marca o animal como adotado e reprova os outros pendentes | via `sp_decidir_pedido` |
+| Trigger (MER) | `trg_atendimento_atualiza_peso`: peso do atendimento mais recente vira o peso do prontuário | `POST/PUT /api/atendimentos` |
+| Trigger | `trg_animal_respeita_capacidade` e `trg_abrigo_capacidade_minima`: lotação do abrigo | `POST/PUT /api/animais`, `PUT /api/abrigos/:cnpj` |
+| Procedure | `sp_solicitar_adocao(cpf, email, nome, telefone, id_animal)` | `POST /api/pedidos-adocao` (`procedureQueries.solicitarAdocao`) |
+| Procedure | `sp_decidir_pedido(id, decisao)` | `POST /api/pedidos-adocao/:id/decisao` (`procedureQueries.decidirPedido`) |
+| View | `vw_animais_disponiveis` | catálogo; rota de leitura ainda a criar |
+| View | `vw_resumo_abrigo` | página do abrigo e visão geral do painel; rota a criar |
+| View | `vw_pedidos_detalhados` | aba Pedidos do painel; rota a criar |
 
+Divisão de responsabilidades: triggers guardam regras que valem para qualquer caminho; procedures coordenam operações com várias etapas e travas; o backend antecipa mensagens, chama as procedures, relê as tabelas alteradas e traduz os erros (`23514`, `23505`, `23503`, `P0002`). O peso do prontuário ainda é recalculado também pelo serviço, porque ele cobre a exclusão de atendimentos, que o trigger não trata; os dois chegam ao mesmo valor.
 
-- [ ] Versionar a criação dos três objetos SQL.
-- [ ] Integrar a View a uma consulta da aplicação.
-- [ ] Criar uma Procedure do SGBD e demonstrar sua chamada.
-- [ ] Criar o Trigger e definir precisamente quando ele deve agir.
-- [ ] Definir a divisão de responsabilidades entre Procedure e triggers de adoção, incluindo rejeição de aprovações incompatíveis e tratamento de concorrência.
-- [ ] Evitar regras duplicadas e contraditórias entre backend, Procedure e Trigger.
-- [ ] Preparar exemplos de antes e depois para apresentação.
+- [x] Versionar a criação dos três objetos SQL.
+- [ ] Integrar as Views a consultas da aplicação: criar as rotas de leitura e as queries dedicadas (sem substituir `animal.list`).
+- [ ] Demonstrar a chamada das Procedures pela aplicação. O serviço já as chama; falta preencher as strings `CALL` em `procedure.queries.ts`.
+- [x] Criar o Trigger e definir precisamente quando ele deve agir.
+- [x] Definir a divisão de responsabilidades entre Procedure e triggers de adoção, incluindo rejeição de aprovações incompatíveis e tratamento de concorrência.
+- [x] Evitar regras duplicadas e contraditórias entre backend, Procedure e Trigger. Verificado com o serviço real contra o PostgreSQL (criação, exclusão de animal, pedido, aprovação e doador excluído).
+- [ ] Preparar exemplos de antes e depois para apresentação. A carga já traz casos prontos: Paçoca com 3 pedidos pendentes, Neve reservada, Recanto Animal Floripa lotado.
 Critério de conclusão: os três recursos existem no banco e seu uso pode ser demonstrado. A exigência é de utilização, portanto vale mostrar mais que os comandos de criação.
 
 7. Armazenar um dado binário no banco
@@ -196,7 +201,7 @@ A foto do animal foi escolhida; API e componente visual estão implementados. O 
 - [ ] Gravar os bytes no banco.
 - [x] Implementar a rota de recuperação do arquivo, aguardando `foto.get`.
 - [x] Implementar a exibição da foto na interface, com ilustração quando ausente e mensagem em caso de erro.
-- [ ] Incluir pelo menos um arquivo real na demonstração.
+- [ ] Incluir pelo menos um arquivo real na demonstração (na carga, depois de criar a tabela de foto).
 Critério de conclusão: a imagem continua recuperável a partir do banco após reiniciar a aplicação. Guardar somente uma URL ou caminho não atende ao requisito de dado binário no banco.
 
 8. Construir a interface gráfica
@@ -215,12 +220,13 @@ Critério de conclusão: a imagem continua recuperável a partir do banco após 
 Critério de conclusão: uma pessoa leiga consegue operar o CRUD sem terminal, comandos SQL ou chamadas manuais à API.
 
 9. Popular o banco e verificar os fluxos
-- [ ] Criar um script de população com dados fictícios coerentes, respeitando os CHECKs, a ordem das FKs e o prontuário criado por trigger. Se IDs forem informados manualmente, ajustar as sequências com `setval`.
-- [ ] Garantir pelo menos 10 registros nas tabelas principais.
-- [ ] Justificar quantidades menores quando a natureza dos dados exigir.
-- [ ] Popular as associações com exemplos suficientes para demonstrar os relacionamentos.
-- [ ] Incluir animais e pedidos em situações diferentes.
-- [ ] Incluir prontuários, atendimentos, vacinas, aplicações, doações e participações.
+- [x] Criar um script de população com dados fictícios coerentes: `backend/database/seed.sql` (`05-seed.sql` no Compose), baseado nos dados de exemplo do frontend.
+- [x] Garantir pelo menos 10 registros nas tabelas principais: 10 abrigos, 14 voluntários, 10 veterinários, 30 animais, 10 vacinas, 28 aplicações, 12 atendimentos, 10 adotantes, 15 pedidos, 10 doadores, 14 doações, 10 feiras.
+- [x] Justificar quantidades menores quando a natureza dos dados exigir: nenhuma tabela ficou abaixo de 10.
+- [x] Popular as associações com exemplos suficientes para demonstrar os relacionamentos: 15 ATUA, 12 VINCULO, 17 PARTICIPA.
+- [x] Incluir animais e pedidos em situações diferentes: animais disponíveis, em tratamento, reservado e adotados; pedidos pendentes, aprovados e reprovados (um reprovado automaticamente pela aprovação de outro).
+- [x] Incluir prontuários, atendimentos, vacinas, aplicações, doações e participações.
+- [x] Validar a carga contra as regras do backend: o snapshot completo passa pela validação do serviço, e aprovação e edição com histórico funcionam sobre ela.
 - [ ] Verificar cadastro, consulta, edição e exclusão pelo frontend.
 - [x] Testar regras de duplicidade, capacidade, adoção, clínica, associações e foto com executores simulados.
 - [ ] Verificar rejeição de duplicidades e referências inexistentes com as consultas implementadas no PostgreSQL real.
@@ -254,7 +260,7 @@ Reaproveitar o documento existente como base da entrega final. Introdução, mod
 - [ ] Verificar a legibilidade dos diagramas no PDF final, especialmente o MER atualmente comprimido junto à introdução na página 1.
 - [x] Documentar no README a instalação das dependências, configuração do ambiente, criação do banco, execução do NestJS, diagnóstico da conexão e comandos de teste.
 - [x] Atualizar os READMEs com execução integrada, sessão de demonstração, erros de SQL pendente e links para os contratos da API.
-- [x] Documentar finalidade, parâmetros e retornos das queries e criar o checklist individual em `pendent_queries.md`.
+- [x] Documentar finalidade, parâmetros e retornos das queries (resumo em `AGENTS.md`).
 - [ ] Complementar o README com os scripts de população e um roteiro de demonstração dos CRUDs com persistência real.
 - [ ] Confirmar SQL e código final disponíveis no GitHub.
 - [x] Versionar o documento em `docs/` e o TODO; ambos constam no commit `6065f6e`. As atualizações de Docker e conexão foram incluídas nos dois commits registrados acima.
