@@ -6,8 +6,9 @@ import { AnimalCard } from "@/components/AnimalCard"
 import { DateBlock, EmptyState } from "@/components/common"
 import { DonationDialog } from "@/components/dialogs/DonationDialog"
 import { applyMask, formatDateLong, today } from "@/lib/format"
-import { abrigoPorCnpj, feirasDoAbrigo, ocupacao } from "@/lib/queries"
+import { abrigoPorCnpj, feirasDoAbrigo } from "@/lib/queries"
 import { useDb } from "@/store/db"
+import { useCatalogo, useResumoAbrigo } from "@/store/views"
 import { useSession } from "@/store/session"
 
 export function ShelterPage() {
@@ -15,6 +16,9 @@ export function ShelterPage() {
   const { db } = useDb()
   const session = useSession()
   const abrigo = abrigoPorCnpj(db, cnpj)
+  // Números e animais disponíveis vêm das views vw_resumo_abrigo e vw_animais_disponiveis
+  const { data: resumo } = useResumoAbrigo(cnpj)
+  const catalogo = useCatalogo()
 
   if (!abrigo)
     return (
@@ -25,10 +29,9 @@ export function ShelterPage() {
       </EmptyState>
     )
 
-  const animais = db.animal.filter((a) => a.cnpj_abrigo === cnpj)
-  const disponiveis = animais.filter((a) => a.status === "disponivel")
-  const adotados = animais.filter((a) => a.status === "adotado").length
-  const ocup = ocupacao(db, cnpj)
+  const disponiveis = (catalogo.data ?? []).filter((a) => a.cnpj_abrigo === cnpj)
+  const adotados = resumo?.adotados ?? 0
+  const ocup = resumo?.ocupacao ?? 0
   const feiras = feirasDoAbrigo(db, cnpj).filter((f) => f.data >= today())
 
   return (
@@ -89,7 +92,7 @@ export function ShelterPage() {
           <Progress value={(ocup / abrigo.capacidade) * 100} />
           <div className="grid grid-cols-2 gap-2 text-center">
             <div className="rounded-2xl bg-card px-3 py-2">
-              <p className="text-xl font-semibold">{Math.max(0, abrigo.capacidade - ocup)}</p>
+              <p className="text-xl font-semibold">{Math.max(0, resumo?.vagas_livres ?? abrigo.capacidade)}</p>
               <p className="text-xs text-muted-foreground">vagas livres</p>
             </div>
             <div className="rounded-2xl bg-card px-3 py-2">

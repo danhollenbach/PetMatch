@@ -7,6 +7,7 @@ import { clinicalWrites, saveVisit, deleteVisit, applicationWrites, saveApplicat
 import { teamWrites, saveTeam, unlinkTeam, fairWrites, saveFair, deleteFair } from './team.business.js';
 import { donationWrites, saveDonation, saveSimple, deleteSimple } from './crud.business.js';
 import { id } from './rules.js';
+import { viewQueries } from './view.queries.js';
 import { keys, schemas, object, validate, type Table } from './schema.js';
 
 export const resources: Record<string, Table> = {
@@ -28,6 +29,12 @@ function keyFor(table: Table, value: string) {
 export class DomainService {
   constructor(private readonly repository: DomainRepository) {}
   snapshot() { return this.repository.snapshot(); }
+  catalogo() { return this.repository.view(viewQueries.animaisDisponiveis); }
+  resumoAbrigos() { return this.repository.view(viewQueries.resumoAbrigos); }
+  pedidosAbrigo(cnpj: string) {
+    keyFor('abrigo', cnpj);
+    return this.repository.view(viewQueries.pedidosAbrigo, [cnpj]);
+  }
   list(resource: string) { const table = tableFor(resource); return this.repository.transaction([], async u => u.db[table]); }
   get(resource: string, value: string) {
     const table = tableFor(resource), key = keyFor(table, value);

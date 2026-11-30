@@ -7,9 +7,10 @@ import { AnimalArt, EmptyState, Segmented, StatusAnimalBadge } from "@/component
 import { AnimalDialog } from "@/components/dialogs/AnimalDialog"
 import { DonationDialog } from "@/components/dialogs/DonationDialog"
 import { formatBRL, formatDate, idade, today } from "@/lib/format"
-import { abrigoPorCnpj, doacoesDoAbrigo, feirasDoAbrigo, ocupacao, pedidosDoAbrigo } from "@/lib/queries"
+import { abrigoPorCnpj, doacoesDoAbrigo, feirasDoAbrigo } from "@/lib/queries"
 import { cn } from "@/lib/utils"
 import { useDb } from "@/store/db"
+import { useResumoAbrigo } from "@/store/views"
 import type { StatusAnimal } from "@/types/db"
 
 type Aba = "geral" | "pedidos" | "equipe" | "feiras"
@@ -20,11 +21,13 @@ export function OverviewTab({ cnpj, irPara }: { cnpj: string; irPara: (a: Aba) =
   const [filtro, setFiltro] = useState<"abrigados" | StatusAnimal>("abrigados")
 
   const abrigo = abrigoPorCnpj(db, cnpj)!
-  const ocup = ocupacao(db, cnpj)
+  // Ocupação, pendentes e arrecadação vêm da view vw_resumo_abrigo
+  const { data: resumo } = useResumoAbrigo(cnpj)
+  const ocup = resumo?.ocupacao ?? 0
   const lotado = ocup >= abrigo.capacidade
-  const pendentes = pedidosDoAbrigo(db, cnpj).filter((p) => p.status === "pendente").length
+  const pendentes = resumo?.pedidos_pendentes ?? 0
   const doacoes = doacoesDoAbrigo(db, cnpj)
-  const arrecadado = doacoes.reduce((s, d) => s + (d.valor ?? 0), 0)
+  const arrecadado = resumo?.total_arrecadado ?? 0
   const insumos = doacoes.filter((d) => d.tipo === "insumo").length
   const proximaFeira = feirasDoAbrigo(db, cnpj).find((f) => f.data >= today())
 

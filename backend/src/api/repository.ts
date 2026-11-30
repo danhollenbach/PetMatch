@@ -63,9 +63,24 @@ export class UnitOfWork {
 export function writes(...entries: [Table, ...Exclude<Operation, 'list'>[]][]): Query[] {
   return entries.flatMap(([table, ...operations]) => operations.map(operation => query(table, operation)));
 }
+// Colunas NUMERIC das views: o pg devolve string; DATE vira YYYY-MM-DD como no snapshot.
+const numericViewColumns = new Set(['peso', 'total_arrecadado']);
+export function normalizeViewRow(row: Record<string, unknown>) {
+  const result: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(row)) {
+    result[name] = value instanceof Date
+      ? `${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,'0')}-${String(value.getDate()).padStart(2,'0')}`
+      : value !== null && numericViewColumns.has(name) ? Number(value) : value;
+  }
+  return result;
+}
 @Injectable()
 export class DomainRepository {
   constructor(private readonly runner: QueryRunner) {}
+  /** Leitura de uma view, com o mesmo protocolo de transação e lock das demais operações. */
+  view(query: Query, params: unknown[] = []) {
+    return this.runner.transaction([query], async run => (await run(query, params)).rows.map(normalizeViewRow));
+  }
   transaction<T>(queries: Query[], work: (context: UnitOfWork) => Promise<T>) {
     return this.runner.transaction([...snapshotQueries(), ...queries], async run => {
       const db = {} as Database;

@@ -5,6 +5,10 @@ import { DomainService } from './domain.service.js';
 export class DomainController {
   constructor(private readonly domain: DomainService) {}
   @Get('dados') snapshot() { return this.domain.snapshot(); }
+  // Leituras pelas views do banco; declaradas antes das rotas genéricas /:resource.
+  @Get('catalogo') catalogo() { return this.domain.catalogo(); }
+  @Get('resumo-abrigos') resumoAbrigos() { return this.domain.resumoAbrigos(); }
+  @Get('abrigos/:cnpj/pedidos') pedidosAbrigo(@Param('cnpj') cnpj: string) { return this.domain.pedidosAbrigo(cnpj); }
   @Post('pedidos-adocao/:id/decisao') decide(@Param('id') id: string, @Body() body: unknown) { return this.domain.decide(id, body); }
   @Put('abrigos/:cnpj/equipe/:kind') team(@Param('cnpj') cnpj: string, @Param('kind') kind: string, @Body() body: unknown) {
     return this.domain.team(cnpj, kind, body);

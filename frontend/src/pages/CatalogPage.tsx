@@ -1,12 +1,12 @@
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { Link } from "react-router-dom"
 import { Building2, Cat, Dog, PawPrint, Search, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { AnimalCard } from "@/components/AnimalCard"
 import { EmptyState, Segmented, SelectField } from "@/components/common"
-import { ocupacao } from "@/lib/queries"
 import { useDb } from "@/store/db"
+import { useCatalogo, useResumoAbrigos } from "@/store/views"
 import type { Especie } from "@/types/db"
 
 const TODOS = "todos"
@@ -26,8 +26,10 @@ export function CatalogPage() {
   const [f, setF] = useState(filtrosIniciais)
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }))
 
-  const abrigos = useMemo(() => new Map(db.abrigo.map((a) => [a.cnpj, a])), [db.abrigo])
-  const disponiveis = useMemo(() => db.animal.filter((a) => a.status === "disponivel"), [db.animal])
+  // Catálogo e números dos abrigos vêm das views vw_animais_disponiveis e vw_resumo_abrigo
+  const catalogo = useCatalogo()
+  const { data: resumo } = useResumoAbrigos()
+  const disponiveis = catalogo.data ?? []
 
   // opções dependentes: raça segue a espécie; cidade segue a UF
   const racas = [...new Set(disponiveis.filter((a) => f.especie === TODOS || a.especie === f.especie).map((a) => a.raca))].sort()
@@ -35,7 +37,6 @@ export function CatalogPage() {
   const cidades = [...new Set(db.abrigo.filter((a) => f.uf === TODOS || a.uf === f.uf).map((a) => a.cidade))].sort()
 
   const resultado = disponiveis.filter((a) => {
-    const abrigo = abrigos.get(a.cnpj_abrigo)!
     const termo = f.busca.trim().toLowerCase()
     return (
       (!termo || a.nome.toLowerCase().includes(termo) || a.raca.toLowerCase().includes(termo)) &&
@@ -43,8 +44,8 @@ export function CatalogPage() {
       (f.raca === TODOS || a.raca === f.raca) &&
       (f.sexo === TODOS || a.sexo === f.sexo) &&
       (f.castrado === TODOS || String(a.castrado) === f.castrado) &&
-      (f.uf === TODOS || abrigo.uf === f.uf) &&
-      (f.cidade === TODOS || abrigo.cidade === f.cidade)
+      (f.uf === TODOS || a.uf === f.uf) &&
+      (f.cidade === TODOS || a.cidade === f.cidade)
     )
   })
 
@@ -122,14 +123,18 @@ export function CatalogPage() {
         </div>
       </section>
 
-      {resultado.length === 0 ? (
+      {catalogo.error ? (
+        <p role="alert" className="text-sm text-destructive">Não foi possível carregar o catálogo: {catalogo.error.message}</p>
+      ) : !catalogo.data ? (
+        <p role="status" className="text-sm text-muted-foreground">Carregando catálogo…</p>
+      ) : resultado.length === 0 ? (
         <EmptyState icon={<Search className="size-5" />} title="Nenhum animal com esses filtros">
           Tente ampliar a busca ou limpar os filtros.
         </EmptyState>
       ) : (
         <section className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {resultado.map((a) => (
-            <AnimalCard key={a.id} animal={a} abrigo={abrigos.get(a.cnpj_abrigo)} />
+            <AnimalCard key={a.id} animal={a} abrigo={{ cnpj: a.cnpj_abrigo, nome: a.nome_abrigo, cidade: a.cidade, uf: a.uf }} />
           ))}
         </section>
       )}
@@ -137,8 +142,7 @@ export function CatalogPage() {
       <section className="grid gap-4">
         <h2 className="text-xl font-semibold">Abrigos parceiros</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {db.abrigo.map((a) => {
-            const livres = disponiveis.filter((x) => x.cnpj_abrigo === a.cnpj).length
+          {(resumo ?? []).map((a) => {
             return (
               <Link
                 key={a.cnpj}
@@ -151,7 +155,7 @@ export function CatalogPage() {
                 <span className="grid min-w-0">
                   <span className="truncate font-medium">{a.nome}</span>
                   <span className="text-xs text-muted-foreground">
-                    {a.cidade}/{a.uf} · {livres} para adoção · ocupação {ocupacao(db, a.cnpj)}/{a.capacidade}
+                    {a.cidade}/{a.uf} · {a.disponiveis} para adoção · ocupação {a.ocupacao}/{a.capacidade}
                   </span>
                 </span>
               </Link>

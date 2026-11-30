@@ -5,8 +5,11 @@ import { AnimalArt } from "@/components/common"
 import { idade } from "@/lib/format"
 import type { Abrigo, Animal } from "@/types/db"
 
+type CardAnimal = Pick<Animal, "id" | "nome" | "sexo" | "especie" | "raca" | "data_nascimento" | "castrado">
+type CardAbrigo = Pick<Abrigo, "cnpj" | "nome" | "cidade" | "uf">
+
 /** Card do catálogo. Usa o padrão "stretched link" para o perfil, sem aninhar <a>. */
-export function AnimalCard({ animal, abrigo }: { animal: Animal; abrigo?: Abrigo }) {
+export function AnimalCard({ animal, abrigo }: { animal: CardAnimal; abrigo?: CardAbrigo }) {
   const SexIcon = animal.sexo === "M" ? Mars : Venus
   return (
     <article className="group relative flex flex-col gap-3 rounded-3xl bg-card p-3 ring-1 ring-foreground/5 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/20 hover:ring-primary/40">

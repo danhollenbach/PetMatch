@@ -5,8 +5,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { EmptyState } from "@/components/common"
 import { ShelterDialog } from "@/components/dialogs/ShelterDialog"
 import { applyMask } from "@/lib/format"
-import { abrigoPorCnpj, pedidosDoAbrigo } from "@/lib/queries"
+import { abrigoPorCnpj } from "@/lib/queries"
 import { useDb } from "@/store/db"
+import { useResumoAbrigo } from "@/store/views"
 import { useSession } from "@/store/session"
 import { FairsTab } from "./panel/FairsTab"
 import { OverviewTab } from "./panel/OverviewTab"
@@ -24,6 +25,7 @@ export function PanelPage() {
   const { cnpj, setCnpj } = useSession()
   const [params, setParams] = useSearchParams()
   const abrigo = cnpj ? abrigoPorCnpj(db, cnpj) : undefined
+  const { data: resumo } = useResumoAbrigo(cnpj ?? "")
 
   if (!abrigo)
     return (
@@ -43,7 +45,7 @@ export function PanelPage() {
 
   const aba: Aba = ABAS.includes(params.get("aba") as Aba) ? (params.get("aba") as Aba) : "geral"
   const irPara = (a: Aba) => setParams(a === "geral" ? {} : { aba: a }, { replace: true })
-  const pendentes = pedidosDoAbrigo(db, abrigo.cnpj).filter((p) => p.status === "pendente").length
+  const pendentes = resumo?.pedidos_pendentes ?? 0 // vw_resumo_abrigo
 
   return (
     <div className="grid gap-6">

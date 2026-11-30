@@ -1,6 +1,6 @@
 -- =====================================================================
 -- vw_animais_disponiveis: catálogo de adoção
--- No CRUD: catálogo de adoção (rota de leitura ainda a criar; filtros viram WHERE na view)
+-- No CRUD: GET /api/catalogo (sql/view-animais-disponiveis.sql), página inicial
 -- =====================================================================
 
 CREATE VIEW vw_animais_disponiveis AS
@@ -33,7 +33,8 @@ WHERE a.Status = 'disponivel';
 
 -- =====================================================================
 -- vw_resumo_abrigo: números do abrigo (uma linha por abrigo)
--- No CRUD: catálogo de abrigos, página do abrigo e visão geral do painel (rota a criar)
+-- No CRUD: GET /api/resumo-abrigos (sql/view-resumo-abrigos.sql): catálogo de abrigos,
+-- página do abrigo, visão geral e contador de pendentes do painel
 -- Cada contagem é agregada numa subconsulta antes do JOIN, para que
 -- uma tabela não multiplique as linhas da outra.
 -- =====================================================================
@@ -83,7 +84,8 @@ LEFT JOIN (
 
 -- =====================================================================
 -- vw_pedidos_detalhados: pedido com animal, adotante e abrigo
--- No CRUD: aba Pedidos do painel e detalhe do pedido antes de decidir (rota a criar)
+-- No CRUD: GET /api/abrigos/:cnpj/pedidos (sql/view-pedidos-abrigo.sql): aba Pedidos
+-- do painel e detalhe do pedido antes de decidir
 -- Outros_pendentes: quantos pedidos pendentes o mesmo animal tem além deste
 -- (janela por animal, sem subconsulta).
 -- =====================================================================
@@ -97,6 +99,10 @@ SELECT
     a.Id          AS Id_animal,
     a.Nome        AS Nome_animal,
     a.Especie,
+    a.Raca,
+    a.Sexo,
+    a.Data_nascimento,
+    a.Castrado,
     a.Status      AS Status_animal,
     ab.CNPJ       AS CNPJ_abrigo,
     ab.Nome       AS Nome_abrigo,

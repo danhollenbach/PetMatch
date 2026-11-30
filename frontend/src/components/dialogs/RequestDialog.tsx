@@ -4,11 +4,11 @@ import { Check, ExternalLink, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { AnimalArt, Info, Modal, StatusAnimalBadge, StatusPedidoBadge, attempt } from "@/components/common"
 import { applyMask, especieLabel, formatDate, idade, sexoLabel } from "@/lib/format"
-import type { PedidoCompleto } from "@/lib/queries"
+import type { PedidoDetalhado } from "@/types/db"
 import { useDb } from "@/store/db"
 
-/** Revisão de PEDIDO_ADOCAO: ANIMAL + ADOTANTE completos e decisão. */
-export function RequestDialog({ trigger, pedido }: { trigger: ReactNode; pedido: PedidoCompleto }) {
+/** Revisão de PEDIDO_ADOCAO (linha de vw_pedidos_detalhados): animal, adotante e decisão. */
+export function RequestDialog({ trigger, pedido }: { trigger: ReactNode; pedido: PedidoDetalhado }) {
   return (
     <Modal trigger={trigger} title={`Pedido #${pedido.id}`} description={`Recebido em ${formatDate(pedido.data_pedido)}`} className="sm:max-w-2xl">
       {(close) => <RequestBody pedido={pedido} close={close} />}
@@ -16,12 +16,12 @@ export function RequestDialog({ trigger, pedido }: { trigger: ReactNode; pedido:
   )
 }
 
-function RequestBody({ pedido, close }: { pedido: PedidoCompleto; close: () => void }) {
+function RequestBody({ pedido, close }: { pedido: PedidoDetalhado; close: () => void }) {
   const { db, actions } = useDb()
-  const { animal, adotante } = pedido
-  const concorrentes = db.pedido_adocao.filter(
-    (p) => p.id_animal === animal.id && p.id !== pedido.id && p.status === "pendente"
-  ).length
+  const animal = { id: pedido.id_animal, nome: pedido.nome_animal, especie: pedido.especie, raca: pedido.raca, sexo: pedido.sexo,
+    data_nascimento: pedido.data_nascimento, castrado: pedido.castrado, status: pedido.status_animal }
+  const adotante = { cpf: pedido.cpf_adotante, nome: pedido.nome_adotante, email: pedido.email_adotante, telefone: pedido.telefone_adotante }
+  const concorrentes = pedido.outros_pendentes
   const outrosDoAdotante = db.pedido_adocao.filter((p) => p.cpf_adotante === adotante.cpf && p.id !== pedido.id).length
 
   const lock = useRef(false)

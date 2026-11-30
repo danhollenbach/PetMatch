@@ -167,3 +167,62 @@ export interface Database {
   aplicacao: Aplicacao[]
   participa: Participa[]
 }
+
+/* ---- Linhas das views do banco (backend/database/views.sql) ---- */
+
+/** vw_animais_disponiveis — GET /api/catalogo */
+export interface AnimalDisponivel {
+  id: number
+  nome: string
+  especie: Especie
+  raca: string
+  sexo: Sexo
+  castrado: boolean
+  data_nascimento: string | null
+  idade_meses: number | null
+  peso: number | null
+  cnpj_abrigo: string
+  nome_abrigo: string
+  cidade: string
+  uf: string
+  pedidos_pendentes: number
+}
+
+/** vw_resumo_abrigo — GET /api/resumo-abrigos */
+export interface ResumoAbrigo {
+  cnpj: string
+  nome: string
+  cidade: string
+  uf: string
+  capacidade: number
+  ocupacao: number
+  vagas_livres: number
+  disponiveis: number
+  adotados: number
+  pedidos_pendentes: number
+  total_arrecadado: number
+  proxima_feira: string | null
+}
+
+/** vw_pedidos_detalhados — GET /api/abrigos/:cnpj/pedidos */
+export interface PedidoDetalhado {
+  id: number
+  status: StatusPedido
+  data_pedido: string
+  data_decisao: string | null
+  id_animal: number
+  nome_animal: string
+  especie: Especie
+  raca: string
+  sexo: Sexo
+  data_nascimento: string | null
+  castrado: boolean
+  status_animal: StatusAnimal
+  cnpj_abrigo: string
+  nome_abrigo: string
+  cpf_adotante: string
+  nome_adotante: string
+  email_adotante: string
+  telefone_adotante: string
+  outros_pendentes: number
+}
