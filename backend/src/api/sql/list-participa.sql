@@ -4,5 +4,5 @@
 --   Nenhum.
 -- Retorno: 0..N linhas completas (cpf_voluntario, id_feira_adocao).
 -- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
-SELECT * participa ORDER BY cpf_voluntario, id_feira_adocao;
+SELECT * participa FROM participa ORDER BY cpf_voluntario, id_feira_adocao;
 
