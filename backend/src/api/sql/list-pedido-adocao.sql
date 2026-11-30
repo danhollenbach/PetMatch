@@ -4,3 +4,5 @@
 --   Nenhum.
 -- Retorno: 0..N linhas completas (id, id_animal, cpf_adotante, status, data_pedido, data_decisao).
 -- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
+SELECT * FROM pedido_adocao ORDER BY id;
+

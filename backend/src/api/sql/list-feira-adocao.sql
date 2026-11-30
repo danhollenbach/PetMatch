@@ -4,3 +4,5 @@
 --   Nenhum.
 -- Retorno: 0..N linhas completas (id, cnpj_abrigo, nome, logradouro, data).
 -- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
+SELECT * FROM feira_adocao ORDER BY id;
+

@@ -4,3 +4,5 @@
 --   Nenhum.
 -- Retorno: 0..N linhas completas (documento, nome, email, telefone).
 -- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
+SELECT * FROM Doador ORDER BY documento;
+
