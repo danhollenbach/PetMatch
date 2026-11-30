@@ -7,7 +7,6 @@
 --   $4: id_vacina (number)
 --   $5: dose (number)
 -- Retorno: exatamente 1 linha completa (id_prontuario, id_vacina, dose, data_aplicacao, lote). rowCount = 1; devolver a linha gravada.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 UPDATE aplicacao
    SET data_aplicacao = $1,
        lote = $2

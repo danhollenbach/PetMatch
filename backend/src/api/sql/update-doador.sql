@@ -6,7 +6,6 @@
 --   $3: telefone (text, nullable)
 --   $4: documento (text)
 -- Retorno: exatamente 1 linha completa (documento, nome, email, telefone). rowCount = 1; devolver a linha gravada.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 UPDATE doador
    SET nome = $1,
        email = $2,

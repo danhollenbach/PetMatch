@@ -7,7 +7,6 @@
 --   $4: crmv (text)
 --   $5: cpf (text)
 -- Retorno: exatamente 1 linha completa (cpf, email, nome, telefone, crmv). rowCount = 1; devolver a linha gravada.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 UPDATE veterinario
    SET email = $1,
        nome = $2,

@@ -4,7 +4,6 @@
 --   $1: id (number)
 -- Retorno: exatamente 1 linha completa (id, id_animal, cpf_adotante, status, data_pedido, data_decisao). rowCount = 1; devolver a linha removida.
 -- Não utilizado nos fluxos atuais: trigger, cascata ou procedure realiza esta operação.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 -- Não usada pelo serviço: pedidos são preservados como histórico.
 DELETE FROM pedido_adocao
  WHERE id = $1

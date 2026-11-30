@@ -8,6 +8,5 @@
 --   $5: id_animal (integer)
 -- Retorno: Exatamente 1 linha com a coluna p_id_pedido (integer): o Id do pedido criado.
 -- Considerar o argumento INOUT p_id_pedido da procedure; há somente cinco valores de entrada no executor.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 -- O 6º argumento é o INOUT p_id_pedido: entra NULL e volta como a coluna p_id_pedido.
 CALL sp_solicitar_adocao($1, $2, $3, $4, $5, NULL);

@@ -10,7 +10,6 @@
 --   $7: peso (number, nullable)
 --   $8: id (number)
 -- Retorno: exatamente 1 linha completa (id, cpf_veterinario, id_prontuario, data, diagnostico, tratamento, tipo, peso). rowCount = 1; devolver a linha gravada.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 UPDATE atendimento
    SET cpf_veterinario = $1,
        id_prontuario = $2,
