@@ -1,6 +1,7 @@
+import { loadSql } from './sql-loader.js';
 import { keys, schemas, tables, type Table } from './schema.js';
 
-/** Preencha SOMENTE as strings vazias. Contrato resumido: AGENTS.md (raiz). */
+/** Implemente o SQL nos arquivos de api/sql/. Contrato resumido: AGENTS.md (raiz). */
 export interface Query {
   id: string;
   sql: string;
@@ -9,24 +10,31 @@ export interface Query {
   returns: string;
 }
 export type Operation = 'list' | 'insert' | 'update' | 'delete';
-// Cada propriedade corresponde a uma consulta independente, nunca SQL gerado.
+// Cada arquivo corresponde a uma consulta independente, nunca SQL gerado.
+function tableSql(table: Table): Record<Operation, string> {
+  const name = table.replaceAll('_', '-');
+  return {
+    list: loadSql(`list-${name}.sql`), insert: loadSql(`insert-${name}.sql`),
+    update: loadSql(`update-${name}.sql`), delete: loadSql(`delete-${name}.sql`),
+  };
+}
 export const sql: Record<Table, Record<Operation, string>> = {
-  doador: { list: '', insert: '', update: '', delete: '' },
-  abrigo: { list: '', insert: '', update: '', delete: '' },
-  voluntario: { list: '', insert: '', update: '', delete: '' },
-  veterinario: { list: '', insert: '', update: '', delete: '' },
-  adotante: { list: '', insert: '', update: '', delete: '' },
-  vacina: { list: '', insert: '', update: '', delete: '' },
-  doacao: { list: '', insert: '', update: '', delete: '' },
-  animal: { list: '', insert: '', update: '', delete: '' },
-  prontuario: { list: '', insert: '', update: '', delete: '' },
-  atendimento: { list: '', insert: '', update: '', delete: '' },
-  pedido_adocao: { list: '', insert: '', update: '', delete: '' },
-  feira_adocao: { list: '', insert: '', update: '', delete: '' },
-  atua: { list: '', insert: '', update: '', delete: '' },
-  vinculo: { list: '', insert: '', update: '', delete: '' },
-  aplicacao: { list: '', insert: '', update: '', delete: '' },
-  participa: { list: '', insert: '', update: '', delete: '' },
+  doador: tableSql('doador'),
+  abrigo: tableSql('abrigo'),
+  voluntario: tableSql('voluntario'),
+  veterinario: tableSql('veterinario'),
+  adotante: tableSql('adotante'),
+  vacina: tableSql('vacina'),
+  doacao: tableSql('doacao'),
+  animal: tableSql('animal'),
+  prontuario: tableSql('prontuario'),
+  atendimento: tableSql('atendimento'),
+  pedido_adocao: tableSql('pedido_adocao'),
+  feira_adocao: tableSql('feira_adocao'),
+  atua: tableSql('atua'),
+  vinculo: tableSql('vinculo'),
+  aplicacao: tableSql('aplicacao'),
+  participa: tableSql('participa'),
 };
 export function fields(table: Table, operation: Operation): string[] {
   if (operation === 'list') return [];
@@ -40,7 +48,7 @@ export function query(table: Table, operation: Operation): Query {
   return {
     id: `${table}.${operation}`, sql: sql[table][operation],
     purpose: operation === 'list' ? `Ler TODAS as linhas de ${table}, ordenadas pela chave ${keys[table].join(', ')}; sem joins/filtros/limite.`
-      : operation === 'delete' ? `Remover exatamente a linha de ${table} identificada por TODOS os componentes da chave; sem cascatas implícitas.`
+      : operation === 'delete' ? `Remover exatamente a linha de ${table} identificada por TODOS os componentes da chave; respeitando as regras ON DELETE do schema.`
       : `${operation === 'insert' ? 'Criar uma linha, gerando id quando SERIAL' : 'Atualizar todos os campos mutáveis de uma linha pela chave completa'} em ${table}.`,
     params: fields(table, operation).map((name, index) => `$${index + 1}: ${name} (${schemas[table][name].kind}${schemas[table][name].nullable ? ', nullable' : ''})`),
     returns: `${operation === 'list' ? '0..N' : 'exatamente 1'} linhas completas (${columns.join(', ')}). ${operation === 'list' ? '' : 'rowCount = 1, inclusive delete; devolver linha removida.'}`,
@@ -48,10 +56,10 @@ export function query(table: Table, operation: Operation): Query {
 }
 export const snapshotQueries = () => tables.map(table => query(table, 'list'));
 export const transactionQueries: Record<'begin' | 'commit' | 'rollback' | 'lock', Query> = {
-  begin: { id: 'transaction.begin', sql: '', params: [], returns: 'Nenhuma linha.',
+  begin: { id: 'transaction.begin', sql: loadSql('begin-transaction.sql'), params: [], returns: 'Nenhuma linha.',
     purpose: 'Iniciar transação READ COMMITTED no cliente dedicado; snapshots seguintes devem enxergar o commit de quem liberou o lock.' },
-  commit: { id: 'transaction.commit', sql: '', params: [], returns: 'Nenhuma linha.', purpose: 'Confirmar todas as alterações e liberar lock transacional.' },
-  rollback: { id: 'transaction.rollback', sql: '', params: [], returns: 'Nenhuma linha.', purpose: 'Desfazer todas as alterações e liberar lock transacional.' },
-  lock: { id: 'transaction.lock', sql: '', params: [], returns: 'Resultado ignorado.',
+  commit: { id: 'transaction.commit', sql: loadSql('commit-transaction.sql'), params: [], returns: 'Nenhuma linha.', purpose: 'Confirmar todas as alterações e liberar lock transacional.' },
+  rollback: { id: 'transaction.rollback', sql: loadSql('rollback-transaction.sql'), params: [], returns: 'Nenhuma linha.', purpose: 'Desfazer todas as alterações e liberar lock transacional.' },
+  lock: { id: 'transaction.lock', sql: loadSql('lock-transaction.sql'), params: [], returns: 'Resultado ignorado.',
     purpose: 'Adquirir advisory lock transacional exclusivo com chave constante da aplicação. TODAS as escritas e snapshots usam este mesmo lock até commit/rollback; serializa decisões/capacidade/doses/vínculos, inclusive linhas ainda inexistentes.' },
 };

@@ -10,6 +10,9 @@ import { QueryRunner } from './query-runner.js';
 import { DatabaseService } from '../database/database.service.js';
 import { person, shelter } from '../../test/business.fixture.js';
 
+// Isola o cenário sem SQL; preencher os arquivos reais não deve quebrar estes testes.
+vi.mock('./sql-loader.js', () => ({ loadSql: () => '' }));
+
 describe('contrato HTTP sem consultas SQL', () => {
   let app: INestApplication;
   const database = { connect: vi.fn() };

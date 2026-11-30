@@ -1,8 +1,11 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { ConflictException } from '@nestjs/common';
 import { QueryRunner, databaseError, preflight } from './query-runner.js';
-import { transactionQueries as tx, query, sql } from './domain.queries.js';
+import { transactionQueries as tx, query } from './domain.queries.js';
 import type { DatabaseService } from '../database/database.service.js';
+
+// Simula pendências independentemente do SQL que o usuário implementar nos arquivos.
+vi.mock('./sql-loader.js', () => ({ loadSql: () => '' }));
 
 const originals = Object.fromEntries(Object.entries(tx).map(([key, value]) => [key, value.sql]));
 afterEach(() => { for (const [key, value] of Object.entries(tx)) value.sql = originals[key]; });
@@ -14,10 +17,8 @@ function setup() {
   return { client, database, runner: new QueryRunner(database as unknown as DatabaseService) };
 }
 describe('executor transacional', () => {
-  it('mantém todas as consultas de domínio vazias', () => {
-    expect(Object.values(sql).flatMap(Object.values).every(value => value === '')).toBe(true);
-  });
   it('retorna 501 com todos os identificadores pendentes', () => {
+    expect(() => preflight([query('animal','insert'), query('prontuario','insert')])).toThrow();
     try { preflight([query('animal','insert'), query('prontuario','insert')]); }
     catch (error) { expect((error as { getResponse(): unknown }).getResponse()).toMatchObject({ code: 'SQL_NOT_IMPLEMENTED', queries: ['animal.insert','prontuario.insert'] }); }
   });
