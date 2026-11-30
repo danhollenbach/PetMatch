@@ -272,14 +272,34 @@ gravações: o prontuário é aberto por trigger, a exclusão do animal leva o p
 em cascata, e os pedidos são abertos e decididos por `sp_solicitar_adocao` e
 `sp_decidir_pedido`.
 
-**As consultas do backend estão vazias para implementação manual**
-(`domain.queries.ts`, `procedure.queries.ts` e `photo.queries.ts`). As rotas retornam 501
+**As 73 consultas do backend estão em arquivos `.sql` separados para implementação manual**,
+na pasta [backend/src/api/sql](backend/src/api/sql). Cada arquivo contém somente
+comentários com finalidade, parâmetros e retorno. Os catálogos TypeScript apenas carregam esses arquivos. As rotas retornam 501
 `SQL_NOT_IMPLEMENTED` e a lista de queries necessárias, antes de iniciar qualquer
 alteração. A conexão saudável em `/health/database` não libera os cadastros por si só.
 
 - [AGENTS.md](AGENTS.md): resumo do banco, do backend, do contrato das queries,
   das rotas da API e das pendências.
 - [TODO atualizado](TODO.md): código pronto e pendências de persistência/entrega.
+
+Para escrever uma consulta, edite o `.sql` correspondente, por exemplo
+`backend/src/api/sql/list-animal.sql`, abaixo dos comentários. Não é necessário
+alterar TypeScript. Os nomes seguem `operação-entidade.sql` (por exemplo,
+`list-pedido-adocao.sql` e `call-sp-solicitar-adocao.sql`). Os identificadores
+dos erros continuam como `pedido_adocao.list`. Comece pelos quatro `*-transaction.sql` e pelos 16 `list-*.sql`.
+Escreva uma operação por arquivo e use os parâmetros `$1`, `$2`, ... descritos no
+cabeçalho; o executor continua enviando os valores separadamente ao PostgreSQL.
+
+Os arquivos são carregados uma vez ao iniciar a API. Arquivos vazios ou somente
+com comentários (`--` ou `/* ... */`) continuam pendentes; arquivo ausente é erro
+de empacotamento e impede a inicialização. O build copia os 73 arquivos para
+`backend/dist/api/sql/`, usando [assets do Nest](https://docs.nestjs.com/cli/monorepo#assets).
+O modo watch acompanha a cópia dos assets, mas **reinicie a API após editar SQL**
+para recarregar o catálogo. Para executar o build, use `npm run build` e
+`npm run start:prod` dentro de `backend/`.
+
+Esses arquivos são consultas da API. Os scripts de criação e carga continuam em
+`backend/database/` e são executados pelo Compose somente em volume vazio.
 
 Com PostgreSQL e Nest iniciados, em outro terminal:
 
@@ -297,6 +317,7 @@ Não há fallback para dados fictícios nem gravações em memória.
 A seleção de abrigo é uma sessão de demonstração sem autenticação. Use dados
 fictícios localmente. Após cada gravação confirmada, o frontend recarrega o
 snapshot da API; erro mantém o formulário e não exibe sucesso.
+
 
 ### 4. Verificar o backend
 

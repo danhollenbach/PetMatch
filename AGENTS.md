@@ -49,16 +49,16 @@ Fluxo de uma operação: controller (`/api/...`) → `DomainService` → funçõ
 - **Erros:** `query-runner.ts` traduz os erros do PostgreSQL em HTTP. Exceções dos triggers viram 409 com a mensagem original; P0002 vira 404; os índices `ux_*` têm mensagens próprias.
 - **Testes:** os unitários usam um executor simulado em `backend/test/business.fixture.ts`, que imita os triggers e procedures usados. Uma regra nova no banco que o serviço passe a usar precisa ser imitada lá também.
 
-### SQL do backend: propositalmente vazio
+### SQL do backend: arquivos para implementação manual
 
-O usuário escreve essas strings à mão (é o trabalho da disciplina). Um teste exige que as consultas de domínio continuem vazias. Não preencha sem pedido explícito. Rotas cujas consultas estão vazias respondem 501 `SQL_NOT_IMPLEMENTED`, com a lista do que falta.
+O usuário escreve os 73 arquivos de `backend/src/api/sql/` à mão (é o trabalho da disciplina). Cada arquivo contém somente comentários com TODO, finalidade, parâmetros e retorno. Não preencha sem pedido explícito. `sql-loader.ts` lê os arquivos na inicialização e transforma arquivos vazios/somente comentados em string vazia; essas consultas geram 501 `SQL_NOT_IMPLEMENTED`. Arquivo ausente falha na inicialização. Os testes de pendência usam mock do carregador, sem exigir arquivos reais vazios. O Nest copia os assets para `dist/api/sql/`; reinicie a API após editar SQL, mesmo em watch.
 
 | Arquivo | Entradas | Contrato |
 | --- | --- | --- |
-| `domain.queries.ts` → `transactionQueries` | begin, lock, commit, rollback | `BEGIN` em READ COMMITTED; `pg_advisory_xact_lock` com uma chave constante |
-| `domain.queries.ts` → `sql` | 16 tabelas × list/insert/update/delete | ver abaixo |
-| `procedure.queries.ts` | `CALL` das 2 procedures | solicitar devolve 1 linha com `p_id_pedido`; decidir não precisa devolver linhas |
-| `photo.queries.ts` | get, save, delete | dependem da tabela de foto, que ainda não existe |
+| `sql/*-transaction.sql` → `transactionQueries` | begin, lock, commit, rollback | `BEGIN` em READ COMMITTED; `pg_advisory_xact_lock` com uma chave constante |
+| `sql/<operação>-<tabela>.sql` → `sql` | 16 tabelas × list/insert/update/delete | ver abaixo |
+| `sql/call-sp-*.sql` | `CALL` das 2 procedures | solicitar devolve 1 linha com `p_id_pedido`; decidir não precisa devolver linhas |
+| `sql/*-foto.sql` | get, save, delete | dependem da tabela de foto, que ainda não existe |
 
 Contrato das consultas de tabela:
 - A ordem dos parâmetros vem de `fields()` em `domain.queries.ts`, que segue a ordem das colunas em `schema.ts`.

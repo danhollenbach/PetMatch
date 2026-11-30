@@ -1,8 +1,8 @@
 Atualizado em 29/11/2026.
 
-Revisão baseada em `f459339`, após integrar os PRs #1 (integridade do schema) e #2 (objetos SQL) na `main`. Conferência documental e de código em 29/11/2026; os testes e o banco não foram reexecutados nesta revisão.
+Revisão baseada em `f459339`, após integrar os PRs #1 (integridade do schema) e #2 (objetos SQL) na `main`. Conferência documental e de código em 29/11/2026, complementada pela validação do ambiente local, carga e conexão HTTP na mesma data; build do backend aprovado. Após a adaptação dos arquivos SQL, a suíte do backend e os testes e2e também foram reexecutados; resultados abaixo.
 
-Situação atual: frontend e backend integrados, com regras de integridade, 8 triggers, 3 views, 2 procedures e carga de demonstração versionados em `backend/database/`. **As 73 strings SQL do backend continuam vazias para implementação manual.** As rotas de negócio ainda retornam 501 `SQL_NOT_IMPLEMENTED`; faltam essas queries, o consumo das views e o armazenamento binário da foto para concluir a aplicação.
+Situação atual: frontend e backend integrados, com regras de integridade, 8 triggers, 3 views, 2 procedures e carga de demonstração versionados em `backend/database/`. **As 73 queries estão em arquivos separados em `backend/src/api/sql/`, somente com comentários para implementação manual.** As rotas de negócio ainda retornam 501 `SQL_NOT_IMPLEMENTED`; faltam essas queries, o consumo das views e o armazenamento binário da foto para concluir a aplicação.
 
 Implementação concluída na aplicação:
 
@@ -21,6 +21,16 @@ Implementação concluída na aplicação:
 - [x] Commits da implementação anterior feitos pelo assistente separados com até 200 linhas somadas (adições + remoções), padrão semântico e sufixo ` (🤖)`; esse registro não inclui os commits de outras branches integrados depois.
 - [x] Documentar o contrato das queries pendentes (hoje resumido em [AGENTS.md](AGENTS.md)).
 
+Adaptação para SQL separado:
+
+- [x] Criar 73 arquivos `.sql` em `backend/src/api/sql/`, com TODO, finalidade, parâmetros na ordem do executor e retorno esperado; nenhum SQL de negócio preenchido.
+- [x] Carregar o conteúdo na inicialização, preservando parâmetros e literais; arquivos vazios ou somente com comentários continuam gerando HTTP 501. Arquivo ausente falha explicitamente na inicialização.
+- [x] Configurar assets do Nest para copiar os `.sql` para `backend/dist/api/sql/`, inclusive acompanhar sua cópia no modo watch; reiniciar a API após editar SQL.
+- [x] Substituir a exigência de queries reais vazias nos testes por cenários simulados de pendência, permitindo implementação manual futura.
+- [x] Validar a adaptação em 29/11/2026: 108 testes + 4 e2e aprovados, build aprovado e lint sem erros (24 avisos nos services antigos). Conferidos os 73 assets copiados, somente com comentários. API compilada: saúde HTTP 200 e `/api/dados` HTTP 501 com as 20 pendências iniciais.
+
+Os nomes seguem `operação-entidade.sql`, como `list-animal.sql`, `list-pedido-adocao.sql`, `begin-transaction.sql` e `call-sp-solicitar-adocao.sql`. Os identificadores retornados pela API continuam no formato `animal.list`.
+
 Entregas recentes do banco e da integração:
 
 - [x] Acrescentar CHECKs, valores padrão, regras `ON DELETE`, índices de FKs e índices únicos para pedidos e e-mail sem distinguir maiúsculas.
@@ -35,15 +45,15 @@ Entregas recentes do banco e da integração:
 
 Próximas ações de implementação manual:
 
-- [ ] Preencher as 4 consultas de começo, commit, rollback e lock em `transactionQueries`.
+- [ ] Preencher as 4 consultas de começo, commit, rollback e lock nos arquivos `backend/src/api/sql/*-transaction.sql`.
 - [ ] Preencher as 16 consultas `list`; junto das 4 transacionais, elas liberam `GET /api/dados` e a carga inicial do frontend.
 - [ ] Preencher as escritas exigidas pelos fluxos, começando por abrigo/coordenador e animal/prontuário. O catálogo mantém 48 entradas de escrita, mas nem todas são necessárias para as rotas atuais. As 5 entradas substituídas por triggers/procedures não precisam ser implementadas para esses fluxos: `prontuario.insert`, `prontuario.delete`, `pedido_adocao.insert`, `pedido_adocao.update` e `pedido_adocao.delete`.
 - [ ] Alterar o esquema para foto binária e preencher `foto.get`, `foto.save`, `foto.delete`.
-- [ ] Preencher as 2 chamadas `CALL` em `procedure.queries.ts` e demonstrar solicitação/decisão de adoção pela API.
+- [ ] Preencher as 2 chamadas `CALL` nos arquivos `backend/src/api/sql/call-sp-*.sql` e demonstrar solicitação/decisão de adoção pela API.
 - [ ] Criar queries e rotas de leitura para consumir as 3 views existentes; essas novas queries não estão nas 73 entradas atuais.
 - [ ] Validar persistência, rollback e concorrência reais com a carga; depois revisar modelos e PDF final.
 
-Controle das queries: **0/73 strings preenchidas**, sendo 4 transacionais, 64 de domínio (16 leituras e 48 escritas, incluindo 5 entradas substituídas por triggers/procedures), 2 chamadas de procedure e 3 de foto. A lista retornada pelo preflight identifica quais entradas cada operação exige; não é necessário implementar as 5 substituídas para esses fluxos. A tabela de foto e as novas queries de consumo das views são pendências adicionais; os scripts SQL do banco já existem.
+Controle das queries: **0/73 arquivos SQL implementados**, sendo 4 transacionais, 64 de domínio (16 leituras e 48 escritas, incluindo 5 entradas substituídas por triggers/procedures), 2 chamadas de procedure e 3 de foto. A lista retornada pelo preflight identifica quais entradas cada operação exige; não é necessário implementar as 5 substituídas para esses fluxos. A tabela de foto e as novas queries de consumo das views são pendências adicionais; os scripts SQL do banco já existem.
 
 Guia: [AGENTS.md](AGENTS.md) (banco, backend, contrato das queries e rotas). Os itens abaixo marcados como código concluído não significam que os critérios de persistência já foram demonstrados.
 
@@ -83,7 +93,7 @@ Base documental já disponível:
 - [x] Declaração inicial do uso de IA para correções dos modelos e recriação/correção do SQL (página 5).
 - [x] Estrutura inicial dos 12 resources NestJS gerada; os módulos de exemplo foram posteriormente substituídos pelo `DomainModule` no `AppModule`.
 
-Ainda precisam de revisão os diagramas e sua correspondência com o SQL. Os resources gerados permanecem como estrutura antiga inativa; a implementação de negócio está em `backend/src/api` e registrada pelo `DomainModule`. Integridade, objetos SQL e carga já estão versionados; o CRUD pela interface depende das queries vazias. As validações anteriores do banco constam no histórico, mas não comprovam que o volume local atual já recebeu os cinco scripts.
+Ainda precisam de revisão os diagramas e sua correspondência com o SQL. Os resources gerados permanecem como estrutura antiga inativa; a implementação de negócio está em `backend/src/api` e registrada pelo `DomainModule`. Integridade, objetos SQL e carga já estão versionados; o CRUD pela interface depende das queries pendentes. O banco local `petmatch_apresentacao` foi validado com os cinco scripts em 29/11/2026, conforme a etapa 1.
 
 1. Preparar um banco reproduzível
 
@@ -98,9 +108,9 @@ Ainda precisam de revisão os diagramas e sua correspondência com o SQL. Os res
 - [x] Disponibilizar `.env.example` compartilhado pelo Compose e pelo NestJS e ignorar `.env` no Git.
 - [x] Versionar a base de reconstrução do banco: `compose.yaml`, `.env.example` e `backend/database/schema.sql`, com instruções no README.
 - [x] Versionar `schema.sql`, `triggers.sql`, `views.sql`, `procedures.sql` e `seed.sql`, com execução ordenada no Compose.
-- [ ] Confirmar que o ambiente utilizado na apresentação contém o schema, os objetos e a carga atuais; volumes existentes não reaplicam os scripts ao reiniciar.
+- [x] Confirmar que o ambiente local preparado para a apresentação contém o schema, os objetos e a carga atuais; validado em 29/11/2026 no banco `petmatch_apresentacao`. Volumes existentes não reaplicam os scripts ao reiniciar.
 
-Validações anteriores registradas: `docker compose config --quiet`, inicialização com `docker compose up -d --wait`, conexão TCP autenticada dentro do container, consultas aos catálogos, inserção com rollback e recriação do container com volume preservado. O `.env` local foi criado com senha gerada e está ignorado pelo Git. A carga já está em `seed.sql`; a documentação integrada registra testes de integridade em PostgreSQL descartável. Para um volume existente, planejar a aplicação das alterações preservando os dados; o seed exige banco vazio. Esta revisão não recriou o volume nem aplicou scripts no banco local.
+Validações anteriores registradas: `docker compose config --quiet`, inicialização com `docker compose up -d --wait`, conexão TCP autenticada dentro do container, consultas aos catálogos, inserção com rollback e recriação do container com volume preservado. O `.env` local foi criado com senha gerada e está ignorado pelo Git. A carga já está em `seed.sql`; a documentação integrada registra testes de integridade em PostgreSQL descartável. Para um volume existente, planejar a aplicação das alterações preservando os dados; o seed exige banco vazio. Em 29/11/2026, o volume foi preservado e o banco antigo `petmatch` (16 tabelas vazias, sem os novos objetos) foi mantido. Foi criado `petmatch_apresentacao`, com os cinco scripts aplicados em ordem em uma única transação; o `.env` local passou a apontar para ele. Catálogos e contagens confirmaram 16 tabelas, 8 triggers ativos, 3 views, 2 procedures e a carga completa (incluindo 10 abrigos, 30 animais e 15 pedidos). Build do backend aprovado e `/health/database` respondeu HTTP 200; a conexão da API ao novo banco foi confirmada em `pg_stat_activity`. `/api/dados` ainda retorna HTTP 501 pelas queries pendentes. Evidências detalhadas no [TODO pessoal](TODO_PESSOAL.md).
 
 Critério de conclusão: outra pessoa consegue criar o banco a partir do repositório seguindo instruções explícitas.
 
@@ -131,7 +141,7 @@ Critério de conclusão: dados inválidos e operações incompatíveis são reje
 - [x] Implementar `GET /health/database` com consulta real ao PostgreSQL; resposta HTTP 200 quando acessível e erro 503 sem detalhes internos quando indisponível.
 - [x] Validar a API compilada em uma porta temporária: inicialização com conexão real, diagnóstico HTTP 200 e encerramento por SIGTERM sem manter o processo ativo.
 - [x] Documentar no README a inicialização do NestJS, verificação da conexão e uso do `DatabaseService` nos futuros repositories.
-- [x] Implementar DomainRepository/UnitOfWork usando DatabaseService, com contratos de consulta. As strings SQL continuam pendentes.
+- [x] Implementar DomainRepository/UnitOfWork usando DatabaseService, com contratos de consulta. O SQL continua pendente nos arquivos de `backend/src/api/sql/`.
 - [ ] Usar parâmetros em todas as consultas dos CRUDs quando forem implementadas.
 - [x] Gerar a estrutura inicial dos 12 resources; manter somente a implementação ativa de domínio registrada no `AppModule`, sem expor endpoints de exemplo.
 - [x] Criar tipos e validação em `api/model.ts` e `api/schema.ts`, endpoints de negócio e associações; desativar rotas de exemplo. SQL ainda vazio.
@@ -204,7 +214,7 @@ Divisão de responsabilidades: triggers guardam regras que valem para qualquer c
 
 - [x] Versionar os scripts com 8 triggers (e suas funções), 3 views e 2 procedures.
 - [ ] Integrar as Views a consultas da aplicação: criar as rotas de leitura e as queries dedicadas (sem substituir `animal.list`).
-- [ ] Demonstrar a chamada das Procedures pela aplicação. O código do serviço usa seus contratos, mas o preflight bloqueia a operação enquanto as strings `CALL` estiverem vazias.
+- [ ] Demonstrar a chamada das Procedures pela aplicação. O código do serviço usa seus contratos, mas o preflight bloqueia a operação enquanto os arquivos `call-sp-*.sql` contiverem apenas comentários.
 - [x] Criar o Trigger e definir precisamente quando ele deve agir.
 - [x] Definir a divisão de responsabilidades entre Procedure e triggers de adoção, incluindo rejeição de aprovações incompatíveis e tratamento de concorrência.
 - [x] Evitar regras duplicadas e contraditórias entre backend, Procedure e Trigger. Verificado com o serviço real contra o PostgreSQL (criação, exclusão de animal, pedido, aprovação e doador excluído).
@@ -256,7 +266,7 @@ Critério de conclusão: uma pessoa leiga consegue operar o CRUD sem terminal, c
 - [ ] Demonstrar consumo das views, execução de procedures/triggers e recuperação do binário a partir da interface.
 - [ ] Ensaiar a inicialização completa em um ambiente limpo.
 
-A documentação integrada registra verificações anteriores de infraestrutura, testes simulados, contratos HTTP, carga e operações diretas no PostgreSQL, incluindo decisões concorrentes pela procedure. Isso não equivale à validação ponta a ponta da interface com as consultas definitivas: CRUD persistido, rollback via API, consumo das views e binário continuam pendentes. Nesta revisão de 29/11/2026 foram conferidos código, scripts, histórico e links; não foram reexecutados testes nem operações de banco.
+A documentação integrada registra verificações anteriores de infraestrutura, testes simulados, contratos HTTP, carga e operações diretas no PostgreSQL, incluindo decisões concorrentes pela procedure. Isso não equivale à validação ponta a ponta da interface com as consultas definitivas: CRUD persistido, rollback via API, consumo das views e binário continuam pendentes. Em 29/11/2026 foram conferidos código, scripts, histórico e links; depois, os cinco scripts foram aplicados no novo banco local e seus objetos, carga e conexão pela API foram verificados. O build do backend passou; após a adaptação para arquivos SQL, os testes automatizados foram reexecutados. Os fluxos de CRUD com SQL definitivo continuam pendentes.
 
 10. Preparar documentação e entrega
 
@@ -293,7 +303,7 @@ Reaproveitar o documento existente como base da entrega final. Introdução, mod
 
 O documento da primeira parte foi localizado em `docs/Projeto Final - Banco de Dados.pdf`. A existência do arquivo não confirma a submissão anterior nem a aprovação do tema.
 
-Próximas prioridades: confirmar banco com os cinco scripts atuais → preencher as 4 queries transacionais e as 16 leituras → escritas de abrigo/animal e chamadas das procedures → validar os fluxos pela interface com a carga existente → consumir as views → esquema/queries/foto binária → testes ponta a ponta e PDF final.
+Próximas prioridades: preencher as 4 queries transacionais e as 16 leituras → escritas de abrigo/animal e chamadas das procedures → validar os fluxos pela interface com a carga existente → consumir as views → esquema/queries/foto binária → testes ponta a ponta e PDF final.
 
 A especificação marca a apresentação final para 1º e 3 de dezembro de 2026 e condiciona a avaliação ao projeto estar funcionando. O primeiro marco deve ser conseguir cadastrar, listar, editar e excluir um animal pela interface, com persistência real e vínculo válido com um abrigo.
 
