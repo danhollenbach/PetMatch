@@ -51,7 +51,7 @@ Fluxo de uma operação: controller (`/api/...`) → `DomainService` → funçõ
 
 ### SQL do backend: arquivos para implementação manual
 
-O usuário escreve os arquivos de `backend/src/api/sql/` à mão (é o trabalho da disciplina). Cada arquivo começa com comentários de finalidade, parâmetros e retorno. Não preencha sem pedido explícito. Já implementados: as 4 de transação, as 16 `list`, as 2 chamadas de procedure e as 3 leituras de view. Faltam as escritas (`insert`/`update`/`delete`) e as 3 de foto. `sql-loader.ts` lê os arquivos na inicialização e transforma arquivos vazios/somente comentados em string vazia; essas consultas geram 501 `SQL_NOT_IMPLEMENTED`. Arquivo ausente falha na inicialização. Os testes de pendência usam mock do carregador, sem exigir arquivos reais vazios. O Nest copia os assets para `dist/api/sql/`; reinicie a API após editar SQL, mesmo em watch.
+O usuário escreve os arquivos de `backend/src/api/sql/` à mão (é o trabalho da disciplina). Cada arquivo começa com comentários de finalidade, parâmetros e retorno. Não preencha sem pedido explícito. Já implementados: as 4 de transação, as 64 de tabela (inclusive as 5 não usadas pelo serviço), as 2 chamadas de procedure e as 3 leituras de view. Faltam só as 3 de foto; enquanto `delete-foto.sql` estiver vazio, excluir animal responde 501. `sql-loader.ts` lê os arquivos na inicialização e transforma arquivos vazios/somente comentados em string vazia; essas consultas geram 501 `SQL_NOT_IMPLEMENTED`. Arquivo ausente falha na inicialização. Os testes de pendência usam mock do carregador, sem exigir arquivos reais vazios. O Nest copia os assets para `dist/api/sql/`; reinicie a API após editar SQL, mesmo em watch.
 
 | Arquivo | Entradas | Contrato |
 | --- | --- | --- |
@@ -91,9 +91,8 @@ Contrato das consultas de tabela:
 
 ## Pendências principais
 
-1. Preencher as escritas do backend (`insert`/`update`/`delete`), começando por abrigo/coordenador e animal/prontuário.
-2. Criar a tabela de foto: uma por animal, `BYTEA`, MIME, nome e limite de 5 MiB. Depois, suas 3 queries e uma foto real no seed.
-3. Documentação final no PDF: MER e modelo relacional atualizados, diagrama da camada de persistência, declaração de uso de IA e o link do GitHub.
+1. Criar a tabela de foto: uma por animal, `BYTEA`, MIME, nome e limite de 5 MiB. Depois, suas 3 queries e uma foto real no seed.
+2. Documentação final no PDF: MER e modelo relacional atualizados, diagrama da camada de persistência, declaração de uso de IA e o link do GitHub.
 
 ## Convenções
 

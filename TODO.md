@@ -47,7 +47,7 @@ Próximas ações de implementação manual:
 
 - [x] Preencher as 4 consultas de começo, commit, rollback e lock nos arquivos `backend/src/api/sql/*-transaction.sql`.
 - [x] Preencher as 16 consultas `list`; junto das 4 transacionais, elas liberam `GET /api/dados` e a carga inicial do frontend.
-- [ ] Preencher as escritas exigidas pelos fluxos, começando por abrigo/coordenador e animal/prontuário. O catálogo mantém 48 entradas de escrita, mas nem todas são necessárias para as rotas atuais. As 5 entradas substituídas por triggers/procedures não precisam ser implementadas para esses fluxos: `prontuario.insert`, `prontuario.delete`, `pedido_adocao.insert`, `pedido_adocao.update` e `pedido_adocao.delete`.
+- [x] Preencher as 48 escritas (`insert`, `update`, `delete` das 16 tabelas), inclusive as 5 não usadas pelo serviço. Verificado pela API contra o PostgreSQL com a carga: cadastro, edição e exclusão de abrigos, animais, prontuários, equipe, feiras, atendimentos, vacinas, aplicações, doações, doadores e adotantes.
 - [ ] Alterar o esquema para foto binária e preencher `foto.get`, `foto.save`, `foto.delete`.
 - [x] Preencher as 2 chamadas `CALL` nos arquivos `backend/src/api/sql/call-sp-*.sql` e demonstrar solicitação/decisão de adoção pela API (testado com a carga: pedido, pedido repetido, animal adotado, aprovação com reprovação automática).
 - [x] Criar queries e rotas de leitura para consumir as 3 views: `GET /api/catalogo`, `/api/resumo-abrigos` e `/api/abrigos/:cnpj/pedidos` (arquivos `sql/view-*.sql`).
