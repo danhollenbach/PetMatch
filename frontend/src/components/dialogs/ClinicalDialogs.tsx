@@ -9,7 +9,7 @@ import { EmptyState, Field, Modal, Segmented, SelectField, attempt, invalid } fr
 import { especieLabel, tipoAtendimentoLabel, today } from "@/lib/format"
 import { veterinariosDoAbrigo } from "@/lib/queries"
 import { useDb } from "@/store/db"
-import type { Animal, EspecieAlvo, Prontuario, TipoAtendimento } from "@/types/db"
+import type { Animal, Aplicacao, Atendimento, EspecieAlvo, Prontuario, TipoAtendimento } from "@/types/db"
 
 type Props = { trigger: ReactNode; animal: Animal; prontuario: Prontuario }
 
@@ -17,23 +17,23 @@ type Props = { trigger: ReactNode; animal: Animal; prontuario: Prontuario }
 /* ATENDIMENTO                                                         */
 /* ------------------------------------------------------------------ */
 
-export function VisitDialog({ trigger, animal, prontuario }: Props) {
+export function VisitDialog({ trigger, animal, prontuario, atendimento }: Props & { atendimento?: Atendimento }) {
   return (
-    <Modal trigger={trigger} title="Novo atendimento" description={`Registro clínico de ${animal.nome}.`} className="sm:max-w-xl">
-      {(close) => <VisitForm animal={animal} prontuario={prontuario} close={close} />}
+    <Modal trigger={trigger} title={atendimento ? "Editar atendimento" : "Novo atendimento"} description={`Registro clínico de ${animal.nome}.`} className="sm:max-w-xl">
+      {(close) => <VisitForm animal={animal} prontuario={prontuario} atendimento={atendimento} close={close} />}
     </Modal>
   )
 }
 
-function VisitForm({ animal, prontuario, close }: Omit<Props, "trigger"> & { close: () => void }) {
+function VisitForm({ animal, prontuario, atendimento, close }: Omit<Props, "trigger"> & { atendimento?: Atendimento; close: () => void }) {
   const { db, actions } = useDb()
   const vets = veterinariosDoAbrigo(db, animal.cnpj_abrigo)
-  const [cpfVet, setCpfVet] = useState(vets.length === 1 ? vets[0].cpf : "")
-  const [tipo, setTipo] = useState<TipoAtendimento>("consulta")
-  const [data, setData] = useState(today())
-  const [peso, setPeso] = useState("")
-  const [diagnostico, setDiagnostico] = useState("")
-  const [tratamento, setTratamento] = useState("")
+  const [cpfVet, setCpfVet] = useState(atendimento?.cpf_veterinario ?? (vets.length === 1 ? vets[0].cpf : ""))
+  const [tipo, setTipo] = useState<TipoAtendimento>(atendimento?.tipo ?? "consulta")
+  const [data, setData] = useState(atendimento?.data ?? today())
+  const [peso, setPeso] = useState(atendimento?.peso != null ? String(atendimento.peso).replace(".", ",") : "")
+  const [diagnostico, setDiagnostico] = useState(atendimento?.diagnostico ?? "")
+  const [tratamento, setTratamento] = useState(atendimento?.tratamento ?? "")
 
   if (vets.length === 0)
     return (
@@ -51,18 +51,18 @@ function VisitForm({ animal, prontuario, close }: Omit<Props, "trigger"> & { clo
     if (!cpfVet) return invalid("Selecione o veterinário responsável.")
     const p = peso ? Number(peso.replace(",", ".")) : null
     if (p != null && !(p > 0 && p < 1000)) return invalid("Informe um peso válido (kg).")
+    const dados = {
+      cpf_veterinario: cpfVet,
+      id_prontuario: prontuario.id,
+      tipo,
+      data,
+      peso: p,
+      diagnostico: diagnostico.trim(),
+      tratamento: tratamento.trim() || null,
+    }
     const ok = await attempt(
-      () =>
-        actions.registrarAtendimento({
-          cpf_veterinario: cpfVet,
-          id_prontuario: prontuario.id,
-          tipo,
-          data,
-          peso: p,
-          diagnostico: diagnostico.trim(),
-          tratamento: tratamento.trim() || null,
-        }),
-      "Atendimento registrado."
+      () => (atendimento ? actions.atualizarAtendimento({ ...dados, id: atendimento.id }) : actions.registrarAtendimento(dados)),
+      atendimento ? "Atendimento atualizado." : "Atendimento registrado."
     )
     if (ok) close()
   }
@@ -100,7 +100,7 @@ function VisitForm({ animal, prontuario, close }: Omit<Props, "trigger"> & { clo
         <Button type="button" variant="ghost" onClick={close}>
           Cancelar
         </Button>
-        <Button type="submit">Registrar</Button>
+        <Button type="submit">{atendimento ? "Salvar" : "Registrar"}</Button>
       </div>
     </AsyncForm>
   )
@@ -109,6 +109,39 @@ function VisitForm({ animal, prontuario, close }: Omit<Props, "trigger"> & { clo
 /* ------------------------------------------------------------------ */
 /* APLICACAO (+ VACINA nova, se necessário)                            */
 /* ------------------------------------------------------------------ */
+
+export function ApplicationEditDialog({ trigger, aplicacao, nomeVacina }: { trigger: ReactNode; aplicacao: Aplicacao; nomeVacina: string }) {
+  return (
+    <Modal trigger={trigger} title="Editar aplicação" description={`${nomeVacina} · dose ${aplicacao.dose}. Vacina e dose identificam a aplicação; para trocá-las, exclua e registre novamente.`}>
+      {(close) => <ApplicationEditForm aplicacao={aplicacao} close={close} />}
+    </Modal>
+  )
+}
+
+function ApplicationEditForm({ aplicacao, close }: { aplicacao: Aplicacao; close: () => void }) {
+  const { actions } = useDb()
+  const [data, setData] = useState(aplicacao.data_aplicacao)
+  const [lote, setLote] = useState(aplicacao.lote)
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    const ok = await attempt(() => actions.atualizarAplicacao({ id_prontuario: aplicacao.id_prontuario, id_vacina: aplicacao.id_vacina, dose: aplicacao.dose, data_aplicacao: data, lote: lote.trim() }), "Aplicação atualizada.")
+    if (ok) close()
+  }
+  return (
+    <AsyncForm onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
+      <Field label="Data">
+        <Input type="date" required max={today()} value={data} onChange={(e) => setData(e.target.value)} />
+      </Field>
+      <Field label="Lote">
+        <Input required maxLength={30} value={lote} onChange={(e) => setLote(e.target.value)} />
+      </Field>
+      <div className="flex justify-end gap-2 sm:col-span-2">
+        <Button type="button" variant="ghost" onClick={close}>Cancelar</Button>
+        <Button type="submit">Salvar</Button>
+      </div>
+    </AsyncForm>
+  )
+}
 
 export function VaccineDialog({ trigger, animal, prontuario }: Props) {
   return (

@@ -26,6 +26,7 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { applyMask, maxDigits, onlyDigits, statusAnimalLabel, statusPedidoLabel, type MaskKind } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { useFotoUrl } from "@/store/photos"
 import type { Especie, StatusAnimal, StatusPedido } from "@/types/db"
 
 /* ------------------------------------------------------------------ */
@@ -266,18 +267,37 @@ export function StatusPedidoBadge({ status }: { status: StatusPedido }) {
   return <Badge className={statusPedidoStyle[status]}>{statusPedidoLabel[status]}</Badge>
 }
 
-/** Ilustração do animal (o schema não tem foto): ícone da espécie sobre um fundo tonal. */
+/**
+ * Imagem do animal: a foto guardada em FOTO_ANIMAL quando `idAnimal` tem uma;
+ * senão, a ilustração (ícone da espécie sobre um fundo tonal).
+ */
 export function AnimalArt({
   especie,
   seed = 0,
+  idAnimal,
+  alt = "",
   className,
   iconClassName,
 }: {
   especie: Especie
   seed?: number
+  idAnimal?: number
+  alt?: string
   className?: string
   iconClassName?: string
 }) {
+  const foto = useFotoUrl(idAnimal)
+  const [falhou, setFalhou] = useState<string | null>(null)
+  if (foto && falhou !== foto)
+    return (
+      <img
+        src={foto}
+        alt={alt}
+        loading="lazy"
+        onError={() => setFalhou(foto)}
+        className={cn("rounded-2xl bg-primary/10 object-cover", className)}
+      />
+    )
   const Icon = especie === "gato" ? Cat : Dog
   // variação sutil de ângulo e matiz para os cards não ficarem idênticos
   const angle = (seed * 47) % 360

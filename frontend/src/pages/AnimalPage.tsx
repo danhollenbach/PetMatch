@@ -1,12 +1,12 @@
 import { AnimalPhoto } from "@/components/AnimalPhoto"
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, Building2, Heart, HeartPulse, Pencil, PawPrint, ShieldCheck, Stethoscope, Syringe } from "lucide-react"
+import { ArrowLeft, Building2, Heart, HeartPulse, Pencil, PawPrint, ShieldCheck, Stethoscope, Syringe, Trash2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Confirm, attempt, EmptyState, Info, StatusAnimalBadge } from "@/components/common"
 import { AdoptionDialog } from "@/components/dialogs/AdoptionDialog"
 import { AnimalDialog } from "@/components/dialogs/AnimalDialog"
-import { VaccineDialog, VisitDialog } from "@/components/dialogs/ClinicalDialogs"
+import { ApplicationEditDialog, VaccineDialog, VisitDialog } from "@/components/dialogs/ClinicalDialogs"
 import {
   applyMask,
   especieLabel,
@@ -167,6 +167,22 @@ export function AnimalPage() {
                     </span>
                   </span>
                   <span className="text-sm text-muted-foreground">{formatDate(v.data_aplicacao)}</span>
+                  {membro && (
+                    <span className="flex shrink-0">
+                      <ApplicationEditDialog
+                        aplicacao={v}
+                        nomeVacina={v.vacina.nome}
+                        trigger={<Button variant="ghost" size="icon-sm" aria-label={`Editar ${v.vacina.nome} dose ${v.dose}`}><Pencil /></Button>}
+                      />
+                      <Confirm
+                        title={`Excluir ${v.vacina.nome} (dose ${v.dose})?`}
+                        description="Use para corrigir um registro lançado por engano. A aplicação sai do histórico de vacinação do animal."
+                        confirmLabel="Excluir"
+                        onConfirm={() => attempt(() => actions.removerAplicacao(v), "Aplicação excluída.")}
+                        trigger={<Button variant="ghost" size="icon-sm" aria-label={`Excluir ${v.vacina.nome} dose ${v.dose}`}><Trash2 /></Button>}
+                      />
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -196,7 +212,22 @@ export function AnimalPage() {
                     <span className="text-sm text-muted-foreground">
                       · {at.veterinario.nome} (CRMV {at.veterinario.crmv})
                     </span>
-                    {at.peso != null && <span className="ml-auto text-sm text-muted-foreground">{formatPeso(at.peso)}</span>}
+                    <span className="ml-auto flex items-center gap-1">
+                      {at.peso != null && <span className="mr-1 text-sm text-muted-foreground">{formatPeso(at.peso)}</span>}
+                      <VisitDialog
+                        animal={animal}
+                        prontuario={pront}
+                        atendimento={at}
+                        trigger={<Button variant="ghost" size="icon-sm" aria-label="Editar atendimento"><Pencil /></Button>}
+                      />
+                      <Confirm
+                        title="Excluir atendimento?"
+                        description="Use para corrigir um registro lançado por engano. O peso do prontuário é recalculado pelos atendimentos restantes."
+                        confirmLabel="Excluir"
+                        onConfirm={() => attempt(() => actions.removerAtendimento(at.id), "Atendimento excluído.")}
+                        trigger={<Button variant="ghost" size="icon-sm" aria-label="Excluir atendimento"><Trash2 /></Button>}
+                      />
+                    </span>
                   </div>
                   <p className="mt-2">{at.diagnostico}</p>
                   {at.tratamento && (

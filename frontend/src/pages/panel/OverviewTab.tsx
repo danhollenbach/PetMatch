@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
-import { CalendarHeart, ChevronRight, HandCoins, HandHeart, Inbox, Package, PawPrint, Pencil, Plus } from "lucide-react"
+import { CalendarHeart, ChevronRight, HandCoins, HandHeart, Inbox, Package, PawPrint, Pencil, Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { AnimalArt, EmptyState, Segmented, StatusAnimalBadge } from "@/components/common"
+import { AnimalArt, Confirm, EmptyState, Segmented, StatusAnimalBadge, attempt } from "@/components/common"
 import { AnimalDialog } from "@/components/dialogs/AnimalDialog"
 import { DonationDialog } from "@/components/dialogs/DonationDialog"
 import { formatBRL, formatDate, idade, today } from "@/lib/format"
@@ -16,7 +16,7 @@ import type { StatusAnimal } from "@/types/db"
 type Aba = "geral" | "pedidos" | "equipe" | "feiras"
 
 export function OverviewTab({ cnpj, irPara }: { cnpj: string; irPara: (a: Aba) => void }) {
-  const { db } = useDb()
+  const { db, actions } = useDb()
   const navigate = useNavigate()
   const [filtro, setFiltro] = useState<"abrigados" | StatusAnimal>("abrigados")
 
@@ -120,7 +120,7 @@ export function OverviewTab({ cnpj, irPara }: { cnpj: string; irPara: (a: Aba) =
                     onKeyDown={(e) => e.key === "Enter" && navigate(`/animais/${a.id}`)}
                     className="flex cursor-pointer items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-muted/70"
                   >
-                    <AnimalArt especie={a.especie} seed={a.id} className="size-11 shrink-0 rounded-xl" iconClassName="size-5" />
+                    <AnimalArt especie={a.especie} seed={a.id} idAnimal={a.id} className="size-11 shrink-0 rounded-xl" iconClassName="size-5" />
                     <div className="grid min-w-0 flex-1">
                       <span className="truncate font-medium">{a.nome}</span>
                       <span className="truncate text-xs text-muted-foreground">
@@ -161,7 +161,19 @@ export function OverviewTab({ cnpj, irPara }: { cnpj: string; irPara: (a: Aba) =
                       {d.doador?.email && ` · ${d.doador.email}`}
                     </span>
                   </div>
-                  <span className="shrink-0 text-xs text-muted-foreground">{formatDate(d.data)}</span>
+                  <div className="grid shrink-0 justify-items-end gap-1">
+                    <span className="text-xs text-muted-foreground">{formatDate(d.data)}</span>
+                    <span className="flex">
+                      <DonationDialog cnpj={cnpj} doacao={d} trigger={<Button variant="ghost" size="icon-sm" aria-label="Editar doação"><Pencil /></Button>} />
+                      <Confirm
+                        title="Excluir doação?"
+                        description="O registro sai do histórico de doações e do total arrecadado do abrigo. O cadastro do doador é mantido."
+                        confirmLabel="Excluir"
+                        onConfirm={() => attempt(() => actions.removerDoacao(d.id), "Doação excluída.")}
+                        trigger={<Button variant="ghost" size="icon-sm" aria-label="Excluir doação"><Trash2 /></Button>}
+                      />
+                    </span>
+                  </div>
                 </li>
               ))}
             </ul>

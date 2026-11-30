@@ -7,11 +7,13 @@ import { CatalogPage } from "@/pages/CatalogPage"
 import { PanelPage } from "@/pages/PanelPage"
 import { ShelterPage } from "@/pages/ShelterPage"
 import { DbProvider } from "@/store/db"
+import { PhotosProvider } from "@/store/photos"
 import { SessionProvider } from "@/store/session"
 
 export default function App() {
   return (
     <DbProvider>
+      <PhotosProvider>
       <SessionProvider>
         <TooltipProvider delayDuration={200}>
           <BrowserRouter>
@@ -28,6 +30,7 @@ export default function App() {
           <Toaster position="bottom-center" richColors={false} />
         </TooltipProvider>
       </SessionProvider>
+      </PhotosProvider>
     </DbProvider>
   )
 }

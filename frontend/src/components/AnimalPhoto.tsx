@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { AnimalArt, attempt } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { request } from "@/lib/api"
+import { usePhotos } from "@/store/photos"
 import type { Animal } from "@/types/db"
 
 export function AnimalPhoto({ animal, editable }: { animal: Animal; editable: boolean }) {
@@ -11,13 +12,14 @@ export function AnimalPhoto({ animal, editable }: { animal: Animal; editable: bo
   const [pending, setPending] = useState(false)
   const lock = useRef(false)
   const input = useRef<HTMLInputElement>(null)
+  const { recarregar } = usePhotos()
   useEffect(() => {
     const abort = new AbortController()
     let objectUrl: string | undefined
     async function load() {
       const response = await fetch(`/api/animais/${animal.id}/foto`, { signal: abort.signal })
       if (response.status === 404) return
-      if (!response.ok) throw new Error(response.status === 501 ? "Foto aguardando implementação das consultas SQL." : "Não foi possível carregar a foto.")
+      if (!response.ok) throw new Error("Não foi possível carregar a foto.")
       const blob = await response.blob()
       if (abort.signal.aborted) return
       objectUrl = URL.createObjectURL(blob)
@@ -36,7 +38,7 @@ export function AnimalPhoto({ animal, editable }: { animal: Animal; editable: bo
       await request(`/animais/${animal.id}/foto`, { method: file ? "PUT" : "DELETE", ...(file ? { body } : {}) })
     }, file ? "Foto salva." : "Foto removida.")
     lock.current = false; setPending(false)
-    if (ok) { setUrl(null); setError(""); setVersion(value => value + 1) }
+    if (ok) { setUrl(null); setError(""); setVersion(value => value + 1); recarregar() }
     if (input.current) input.current.value = ""
   }
   return <div className="grid gap-3">

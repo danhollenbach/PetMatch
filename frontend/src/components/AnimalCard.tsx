@@ -13,7 +13,7 @@ export function AnimalCard({ animal, abrigo }: { animal: CardAnimal; abrigo?: Ca
   const SexIcon = animal.sexo === "M" ? Mars : Venus
   return (
     <article className="group relative flex flex-col gap-3 rounded-3xl bg-card p-3 ring-1 ring-foreground/5 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/20 hover:ring-primary/40">
-      <AnimalArt especie={animal.especie} seed={animal.id} className="aspect-[16/9] w-full sm:aspect-[4/3]" />
+      <AnimalArt especie={animal.especie} seed={animal.id} idAnimal={animal.id} alt={`Foto de ${animal.nome}`} className="aspect-[16/9] w-full sm:aspect-[4/3]" />
       <div className="grid gap-1.5 px-1 pb-1">
         <div className="flex items-center justify-between gap-2">
           <h3 className="truncate text-lg font-semibold">

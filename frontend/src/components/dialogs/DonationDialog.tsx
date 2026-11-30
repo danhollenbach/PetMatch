@@ -8,7 +8,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Field, MaskedInput, Modal, Segmented, attempt, invalid } from "@/components/common"
 import { today } from "@/lib/format"
 import { useDb } from "@/store/db"
-import type { Doador, TipoDoacao } from "@/types/db"
+import type { Doacao, Doador, TipoDoacao } from "@/types/db"
+
+type DoacaoEditavel = Doacao & { doador: Doador | null }
 
 /**
  * Registra uma DOACAO (dinheiro ou insumos), opcionalmente ligada a um DOADOR.
@@ -18,37 +20,46 @@ export function DonationDialog({
   trigger,
   cnpj,
   presencial,
+  doacao,
 }: {
   trigger: ReactNode
   cnpj: string
   presencial?: boolean
+  /** Doação existente: abre o formulário em modo de edição. */
+  doacao?: DoacaoEditavel
 }) {
   const { db } = useDb()
   const abrigo = db.abrigo.find((a) => a.cnpj === cnpj)
   return (
     <Modal
       trigger={trigger}
-      title={presencial ? "Registrar doação presencial" : `Doar para ${abrigo?.nome}`}
+      title={doacao ? "Editar doação" : presencial ? "Registrar doação presencial" : `Doar para ${abrigo?.nome}`}
       description={
-        presencial
+        doacao
+          ? "Corrija os dados da doação registrada."
+          : presencial
           ? "Lance uma doação recebida diretamente no abrigo ou em uma feira."
           : "Toda ajuda faz diferença! Doe um valor ou insumos como ração, remédios e cobertores."
       }
     >
-      {(close) => <DonationForm cnpj={cnpj} presencial={presencial} close={close} />}
+      {(close) => <DonationForm cnpj={cnpj} presencial={presencial || !!doacao} doacao={doacao} close={close} />}
     </Modal>
   )
 }
 
-function DonationForm({ cnpj, presencial, close }: { cnpj: string; presencial?: boolean; close: () => void }) {
+function DonationForm({ cnpj, presencial, doacao, close }: { cnpj: string; presencial?: boolean; doacao?: DoacaoEditavel; close: () => void }) {
   const { db, actions } = useDb()
-  const [tipo, setTipo] = useState<TipoDoacao>("dinheiro")
-  const [valor, setValor] = useState("")
-  const [descricao, setDescricao] = useState("")
-  const [data, setData] = useState(today())
-  const [identificar, setIdentificar] = useState(false)
-  const [doador, setDoador] = useState<Doador>({ documento: "", nome: "", email: "", telefone: "" })
-  const [conhecido, setConhecido] = useState(false)
+  const [tipo, setTipo] = useState<TipoDoacao>(doacao?.tipo ?? "dinheiro")
+  const [valor, setValor] = useState(doacao?.valor != null ? String(doacao.valor).replace(".", ",") : "")
+  const [descricao, setDescricao] = useState(doacao?.descricao ?? "")
+  const [data, setData] = useState(doacao?.data ?? today())
+  const [identificar, setIdentificar] = useState(!!doacao?.doador)
+  const [doador, setDoador] = useState<Doador>(
+    doacao?.doador
+      ? { ...doacao.doador, email: doacao.doador.email ?? "", telefone: doacao.doador.telefone ?? "" }
+      : { documento: "", nome: "", email: "", telefone: "" }
+  )
+  const [conhecido, setConhecido] = useState(!!doacao?.doador)
 
   function onDocumento(documento: string) {
     const existente = db.doador.find((d) => d.documento === documento)
@@ -64,21 +75,19 @@ function DonationForm({ cnpj, presencial, close }: { cnpj: string; presencial?: 
     if (identificar && ![11, 14].includes(doador.documento.length))
       return invalid("O documento do doador deve ser um CPF (11 dígitos) ou CNPJ (14 dígitos).")
 
+    const dados = {
+      cnpj_abrigo: cnpj,
+      tipo,
+      valor: tipo === "dinheiro" ? v : null,
+      descricao: descricao.trim() || null,
+      data,
+    }
+    const quem = identificar
+      ? { ...doador, nome: doador.nome.trim(), email: doador.email || null, telefone: doador.telefone || null }
+      : null
     const ok = await attempt(
-      () =>
-        actions.registrarDoacao(
-          {
-            cnpj_abrigo: cnpj,
-            tipo,
-            valor: tipo === "dinheiro" ? v : null,
-            descricao: descricao.trim() || null,
-            data,
-          },
-          identificar
-            ? { ...doador, nome: doador.nome.trim(), email: doador.email || null, telefone: doador.telefone || null }
-            : null
-        ),
-      presencial ? "Doação registrada." : "Obrigado pela sua doação! 💛"
+      () => (doacao ? actions.atualizarDoacao(doacao.id, dados, quem) : actions.registrarDoacao(dados, quem)),
+      doacao ? "Doação atualizada." : presencial ? "Doação registrada." : "Obrigado pela sua doação! 💛"
     )
     if (ok) close()
   }
@@ -145,7 +154,7 @@ function DonationForm({ cnpj, presencial, close }: { cnpj: string; presencial?: 
         <Button type="button" variant="ghost" onClick={close}>
           Cancelar
         </Button>
-        <Button type="submit">{presencial ? "Registrar doação" : "Confirmar doação"}</Button>
+        <Button type="submit">{doacao ? "Salvar" : presencial ? "Registrar doação" : "Confirmar doação"}</Button>
       </div>
     </AsyncForm>
   )

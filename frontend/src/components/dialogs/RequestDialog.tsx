@@ -46,7 +46,7 @@ function RequestBody({ pedido, close }: { pedido: PedidoDetalhado; close: () => 
       <div className="grid gap-4 md:grid-cols-2">
         <section className="grid content-start gap-3 rounded-3xl bg-card p-4 ring-1 ring-foreground/5">
           <div className="flex items-center gap-3">
-            <AnimalArt especie={animal.especie} seed={animal.id} className="size-14 shrink-0" iconClassName="size-7" />
+            <AnimalArt especie={animal.especie} seed={animal.id} idAnimal={animal.id} className="size-14 shrink-0" iconClassName="size-7" />
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">Animal</p>
               <p className="truncate text-lg font-semibold">{animal.nome}</p>
