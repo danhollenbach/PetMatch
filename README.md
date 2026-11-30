@@ -118,6 +118,12 @@ são executados automaticamente, nesta ordem:
 | 03 | `views.sql` | `vw_animais_disponiveis`, `vw_resumo_abrigo`, `vw_pedidos_detalhados` |
 | 04 | `procedures.sql` | `sp_decidir_pedido`, `sp_solicitar_adocao` |
 | 05 | `seed.sql` | Carga de demonstração: 10 abrigos, 30 animais, 15 pedidos e as associações |
+| 06 | `fotos.sql` | Fotos de 8 animais em `FOTO_ANIMAL` (BYTEA), geradas de `backend/database/fotos/` |
+
+O `schema.sql` cria as 16 tabelas do modelo e a tabela `FOTO_ANIMAL`, que guarda o
+dado binário exigido no trabalho (uma foto JPEG/PNG por animal, até 5 MiB).
+Para trocar as fotos da carga, coloque arquivos `<id_animal>-<nome>.jpg|png` em
+`backend/database/fotos/` e rode `python3 backend/database/fotos/gerar.py --somente-sql`.
 
 Cada objeto traz no cabeçalho a rota do CRUD que deve usá-lo. Os arquivos são
 montados somente para leitura; os dados ficam no volume `petmatch_postgres_data`,
@@ -140,7 +146,7 @@ SELECT COUNT(*) FROM animal;
 \q
 ```
 
-`\dt` lista as 16 tabelas, `\d animal` mostra sua estrutura e `\q` sai do terminal.
+`\dt` lista as 17 tabelas (16 do modelo + `foto_animal`), `\d animal` mostra sua estrutura e `\q` sai do terminal.
 A carga de demonstração (`seed.sql`) cria 30 animais, então a contagem começa em 30.
 Para um banco vazio, comente o bloco de `05-seed.sql` no `compose.yaml` antes de criar o volume.
 Os nomes SQL sem aspas são apresentados em minúsculas pelo PostgreSQL.
@@ -199,19 +205,13 @@ quiser descartar o banco e reconstruí-lo do zero.
   Altere o banco existente por SQL ou mantenha os valores originais do `.env`.
 - **Recriar o banco do zero (scripts novos ou carga original):** `docker compose down -v`
   e depois `docker compose up -d --wait`. O `-v` apaga o volume e todos os dados locais;
-  os cinco scripts rodam de novo na criação.
+  os seis scripts rodam de novo na criação.
 - **Falha na criação inicial:** consulte os logs e corrija o SQL. Um volume
   parcialmente inicializado não volta a executar automaticamente o script; avalie
   uma correção SQL ou a recriação apenas se não houver dados a preservar.
 
 Referências: [imagem oficial do PostgreSQL](https://hub.docker.com/_/postgres) e
 [Docker Compose](https://docs.docker.com/compose/gettingstarted/).
-
-## Para rodar o frontend
-```bash
-cd frontend/
-$ npm run dev
-```
 
 ## Para rodar o backend
 
@@ -233,9 +233,11 @@ somente o `.env` da raiz para este ambiente local.
 
 A configuração valida credenciais obrigatórias e portas antes de iniciar a API.
 `POSTGRES_HOST` tem padrão `127.0.0.1`, `POSTGRES_PORT` tem padrão `5433` e `PORT`
-(porta HTTP da API) tem padrão `3000`. O `.env` local existente já foi ajustado.
+(porta HTTP da API) tem padrão `3000`. Se a porta 3000 já estiver ocupada por
+outro projeto, defina outra em `PORT` (por exemplo `3100`): o proxy do frontend
+lê o mesmo valor.
 
-Na inicialização, o `DatabaseService` executa `SELECT 1`. O log esperado é:
+Na inicialização, o `DatabaseService` executa `health-check.sql`. O log esperado é:
 
 ```text
 Conexão com PostgreSQL estabelecida.
@@ -249,7 +251,7 @@ credenciais. Ao encerrar com Ctrl+C, as conexões do pool são fechadas.
 Em outro terminal:
 
 ```bash
-curl -i http://localhost:3000/health/database
+curl -i http://localhost:3000/health/database   # ou a porta definida em PORT
 ```
 
 Resposta esperada: HTTP 200 com o corpo abaixo. Ajuste `3000` se mudar `PORT`.
@@ -264,42 +266,38 @@ sem expor credenciais ou detalhes internos do driver.
 
 ### 3. Backend de negócio e frontend
 
-A API de domínio está em `backend/src/api`: validações, regras de negócio,
-repositório, transações, associações e foto. Os endpoints de exemplo gerados
-pelo Nest foram retirados do AppModule. Os fluxos de animal e de adoção usam os
-triggers e as procedures do banco (`backend/database/`) em vez de repetir essas
-gravações: o prontuário é aberto por trigger, a exclusão do animal leva o prontuário
-em cascata, e os pedidos são abertos e decididos por `sp_solicitar_adocao` e
-`sp_decidir_pedido`.
+A API de domínio está em `backend/src/api` e segue um único fluxo para todas as
+operações (inclusive a foto):
 
-**As 73 consultas do backend estão em arquivos `.sql` separados para implementação manual**,
-na pasta [backend/src/api/sql](backend/src/api/sql). Cada arquivo contém somente
-comentários com finalidade, parâmetros e retorno. Os catálogos TypeScript apenas carregam esses arquivos. As rotas retornam 501
-`SQL_NOT_IMPLEMENTED` e a lista de queries necessárias, antes de iniciar qualquer
-alteração. A conexão saudável em `/health/database` não libera os cadastros por si só.
+```text
+controller (/api/...) → DomainService → *.business.ts → UnitOfWork / DomainRepository → QueryRunner → arquivo .sql
+```
 
-- [AGENTS.md](AGENTS.md): resumo do banco, do backend, do contrato das queries,
-  das rotas da API e das pendências.
-- [TODO atualizado](TODO.md): código pronto e pendências de persistência/entrega.
+- **Todo o SQL da aplicação fica em arquivos `.sql`**, em
+  [backend/src/api/sql](backend/src/api/sql): 78 consultas, uma por arquivo
+  (`operação-entidade.sql`, por exemplo `list-animal.sql`, `call-sp-solicitar-adocao.sql`,
+  `save-foto.sql`). Não há ORM, query builder nem SQL montado em TypeScript; os
+  catálogos (`*.queries.ts`) só carregam os arquivos, e os valores vão sempre como
+  parâmetros `$1, $2, ...`.
+- Cada operação roda em uma transação (`begin/lock/commit/rollback-transaction.sql`)
+  com advisory lock, lê o snapshot das tabelas e aplica as regras antes de gravar.
+- Os fluxos de animal e de adoção usam os triggers e as procedures do banco: o
+  prontuário é aberto por trigger, o animal leva prontuário e foto em cascata, e os
+  pedidos são abertos e decididos por `sp_solicitar_adocao` e `sp_decidir_pedido`.
+- As três views alimentam `GET /api/catalogo`, `/api/resumo-abrigos` e
+  `/api/abrigos/:cnpj/pedidos`.
 
-Para escrever uma consulta, edite o `.sql` correspondente, por exemplo
-`backend/src/api/sql/list-animal.sql`, abaixo dos comentários. Não é necessário
-alterar TypeScript. Os nomes seguem `operação-entidade.sql` (por exemplo,
-`list-pedido-adocao.sql` e `call-sp-solicitar-adocao.sql`). Os identificadores
-dos erros continuam como `pedido_adocao.list`. Comece pelos quatro `*-transaction.sql` e pelos 16 `list-*.sql`.
-Escreva uma operação por arquivo e use os parâmetros `$1`, `$2`, ... descritos no
-cabeçalho; o executor continua enviando os valores separadamente ao PostgreSQL.
+Ao editar um `.sql`, **reinicie a API**: os arquivos são carregados uma vez na
+inicialização. O build copia a pasta para `backend/dist/api/sql/`. Arquivo vazio
+ou só com comentários responde HTTP 501 `SQL_NOT_IMPLEMENTED`; arquivo ausente
+impede a inicialização.
 
-Os arquivos são carregados uma vez ao iniciar a API. Arquivos vazios ou somente
-com comentários (`--` ou `/* ... */`) continuam pendentes; arquivo ausente é erro
-de empacotamento e impede a inicialização. O build copia os 73 arquivos para
-`backend/dist/api/sql/`, usando [assets do Nest](https://docs.nestjs.com/cli/monorepo#assets).
-O modo watch acompanha a cópia dos assets, mas **reinicie a API após editar SQL**
-para recarregar o catálogo. Para executar o build, use `npm run build` e
-`npm run start:prod` dentro de `backend/`.
+Detalhes do contrato das consultas e das rotas: [AGENTS.md](AGENTS.md). Andamento: [TODO.md](TODO.md).
 
 Esses arquivos são consultas da API. Os scripts de criação e carga continuam em
 `backend/database/` e são executados pelo Compose somente em volume vazio.
+
+### 4. Rodar o frontend
 
 Com PostgreSQL e Nest iniciados, em outro terminal:
 
@@ -309,17 +307,16 @@ npm ci
 npm run dev
 ```
 
-Abra `http://localhost:5173`. O Vite encaminha `/api` e `/health` ao Nest na
-porta 3000. Enquanto as queries de leitura não forem implementadas, a tela
-mostra “Banco aguardando consultas”, com botão de nova tentativa e detalhes.
-Não há fallback para dados fictícios nem gravações em memória.
+Abra `http://localhost:5173`. O Vite encaminha `/api` e `/health` à API na porta
+definida em `PORT` no `.env` da raiz (padrão 3000). Não há fallback para dados
+fictícios nem gravações em memória.
 
-A seleção de abrigo é uma sessão de demonstração sem autenticação. Use dados
-fictícios localmente. Após cada gravação confirmada, o frontend recarrega o
-snapshot da API; erro mantém o formulário e não exibe sucesso.
+A seleção de abrigo (barra superior) é uma sessão de demonstração sem
+autenticação: escolha um abrigo para abrir o painel. Após cada gravação
+confirmada, o frontend recarrega o snapshot da API; erro mantém o formulário e
+não exibe sucesso.
 
-
-### 4. Verificar o backend
+### 5. Verificar o backend
 
 Execute dentro de `backend/`:
 
@@ -331,8 +328,9 @@ npm run test:e2e
 ```
 
 Os testes de lógica, contratos HTTP e cliente frontend não precisam de PostgreSQL; os de HTTP abrem uma porta local temporária. Os testes e2e exigem o banco Docker
-iniciado e o `.env` configurado: verificam a rota HTTP de diagnóstico, consultas
-parametrizadas e acesso às 16 tabelas existentes, sem inserir ou remover dados.
+iniciado com a carga e o `.env` configurado: passam pela API real para verificar o
+diagnóstico, o snapshot das 16 tabelas, a leitura de uma foto (BYTEA) e que texto
+parecido com SQL é tratado como dado (criam e removem um doador de teste).
 Não é necessário deixar outra instância da API aberta para executar esses testes.
 
 Referências: [configuração do NestJS](https://docs.nestjs.com/application/configuration),
