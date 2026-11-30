@@ -1,0 +1,7 @@
+-- TODO: implementar prontuario.delete.
+-- Objetivo: Remover exatamente a linha de prontuario identificada por TODOS os componentes da chave; respeitando as regras ON DELETE do schema.
+-- Parâmetros (na ordem enviada pelo backend):
+--   $1: id (number)
+-- Retorno: exatamente 1 linha completa (id, id_animal, data_abertura, alergias, observacoes, peso). rowCount = 1; devolver a linha removida.
+-- Não utilizado nos fluxos atuais: trigger, cascata ou procedure realiza esta operação.
+-- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.

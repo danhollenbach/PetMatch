@@ -1,0 +1,11 @@
+-- TODO: implementar prontuario.insert.
+-- Objetivo: Criar uma linha, gerando id quando SERIAL em prontuario.
+-- Parâmetros (na ordem enviada pelo backend):
+--   $1: id_animal (number)
+--   $2: data_abertura (date)
+--   $3: alergias (text, nullable)
+--   $4: observacoes (text, nullable)
+--   $5: peso (number, nullable)
+-- Retorno: exatamente 1 linha completa (id, id_animal, data_abertura, alergias, observacoes, peso). rowCount = 1; devolver a linha gravada.
+-- Não utilizado nos fluxos atuais: trigger, cascata ou procedure realiza esta operação.
+-- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
