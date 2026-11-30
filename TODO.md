@@ -45,12 +45,12 @@ Entregas recentes do banco e da integração:
 
 Próximas ações de implementação manual:
 
-- [ ] Preencher as 4 consultas de começo, commit, rollback e lock nos arquivos `backend/src/api/sql/*-transaction.sql`.
-- [ ] Preencher as 16 consultas `list`; junto das 4 transacionais, elas liberam `GET /api/dados` e a carga inicial do frontend.
+- [x] Preencher as 4 consultas de começo, commit, rollback e lock nos arquivos `backend/src/api/sql/*-transaction.sql`.
+- [x] Preencher as 16 consultas `list`; junto das 4 transacionais, elas liberam `GET /api/dados` e a carga inicial do frontend.
 - [ ] Preencher as escritas exigidas pelos fluxos, começando por abrigo/coordenador e animal/prontuário. O catálogo mantém 48 entradas de escrita, mas nem todas são necessárias para as rotas atuais. As 5 entradas substituídas por triggers/procedures não precisam ser implementadas para esses fluxos: `prontuario.insert`, `prontuario.delete`, `pedido_adocao.insert`, `pedido_adocao.update` e `pedido_adocao.delete`.
 - [ ] Alterar o esquema para foto binária e preencher `foto.get`, `foto.save`, `foto.delete`.
-- [ ] Preencher as 2 chamadas `CALL` nos arquivos `backend/src/api/sql/call-sp-*.sql` e demonstrar solicitação/decisão de adoção pela API.
-- [ ] Criar queries e rotas de leitura para consumir as 3 views existentes; essas novas queries não estão nas 73 entradas atuais.
+- [x] Preencher as 2 chamadas `CALL` nos arquivos `backend/src/api/sql/call-sp-*.sql` e demonstrar solicitação/decisão de adoção pela API (testado com a carga: pedido, pedido repetido, animal adotado, aprovação com reprovação automática).
+- [x] Criar queries e rotas de leitura para consumir as 3 views: `GET /api/catalogo`, `/api/resumo-abrigos` e `/api/abrigos/:cnpj/pedidos` (arquivos `sql/view-*.sql`).
 - [ ] Validar persistência, rollback e concorrência reais com a carga; depois revisar modelos e PDF final.
 
 Controle das queries: **0/73 arquivos SQL implementados**, sendo 4 transacionais, 64 de domínio (16 leituras e 48 escritas, incluindo 5 entradas substituídas por triggers/procedures), 2 chamadas de procedure e 3 de foto. A lista retornada pelo preflight identifica quais entradas cada operação exige; não é necessário implementar as 5 substituídas para esses fluxos. A tabela de foto e as novas queries de consumo das views são pendências adicionais; os scripts SQL do banco já existem.
@@ -213,8 +213,8 @@ Implementado em 28/11/2026 e integrado à `main` pelo PR #2 em 29/11/2026, em `b
 Divisão de responsabilidades: triggers guardam regras que valem para qualquer caminho; procedures coordenam operações com várias etapas e travas; o backend antecipa mensagens, prevê a chamada das procedures, relê as tabelas alteradas e traduz os erros (`23514`, `23505`, `23503`, `P0002`). O serviço ainda recalcula o peso a partir do histórico e cobre exclusões de atendimentos, não tratadas pelo trigger. Permanecem necessários testes comparando os resultados em correções, datas empatadas e operações SQL diretas.
 
 - [x] Versionar os scripts com 8 triggers (e suas funções), 3 views e 2 procedures.
-- [ ] Integrar as Views a consultas da aplicação: criar as rotas de leitura e as queries dedicadas (sem substituir `animal.list`).
-- [ ] Demonstrar a chamada das Procedures pela aplicação. O código do serviço usa seus contratos, mas o preflight bloqueia a operação enquanto os arquivos `call-sp-*.sql` contiverem apenas comentários.
+- [x] Integrar as Views a consultas da aplicação: catálogo, página do abrigo, visão geral e aba de pedidos do painel usam as rotas das views.
+- [x] Demonstrar a chamada das Procedures pela aplicação: `POST /api/pedidos-adocao` e `POST /api/pedidos-adocao/:id/decisao` chamam `sp_solicitar_adocao` e `sp_decidir_pedido`.
 - [x] Criar o Trigger e definir precisamente quando ele deve agir.
 - [x] Definir a divisão de responsabilidades entre Procedure e triggers de adoção, incluindo rejeição de aprovações incompatíveis e tratamento de concorrência.
 - [x] Evitar regras duplicadas e contraditórias entre backend, Procedure e Trigger. Verificado com o serviço real contra o PostgreSQL (criação, exclusão de animal, pedido, aprovação e doador excluído).
@@ -246,7 +246,7 @@ Critério de conclusão: a imagem continua recuperável a partir do banco após 
 - [x] Tratar carregamento e listas vazias.
 - [x] Integrar as ações de aprovação de adoção e envio/substituição/exclusão da foto aos endpoints da API.
 - [x] Tratar SQL pendente, falha de rede e falha de recarga após gravação confirmada, sem simular sucesso ou incentivar inclusão duplicada.
-- [ ] Integrar o frontend às rotas de leitura das views já implementadas no banco.
+- [x] Integrar o frontend às rotas de leitura das views (`frontend/src/store/views.ts`).
 - [ ] Demonstrar adoção e fotos com persistência real após preencher as queries.
 Critério de conclusão: uma pessoa leiga consegue operar o CRUD sem terminal, comandos SQL ou chamadas manuais à API.
 

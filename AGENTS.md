@@ -33,7 +33,7 @@ Trabalho de Banco de Dados (UnB). Sistema de adoção de animais: abrigos, anima
 - **procedures.sql:**
   - `sp_solicitar_adocao(cpf, email, nome, telefone, id_animal, INOUT p_id_pedido)`: cadastra ou atualiza o adotante e abre o pedido.
   - `sp_decidir_pedido(id, decisao)`: trava animal e pedido nessa ordem e decide. Se o pedido não existe, o erro é `no_data_found` (P0002).
-- **views.sql:** `vw_animais_disponiveis` (catálogo), `vw_resumo_abrigo` (ocupação, pendentes, arrecadação, próxima feira), `vw_pedidos_detalhados`. Nenhuma rota as consulta ainda.
+- **views.sql:** `vw_animais_disponiveis` (catálogo), `vw_resumo_abrigo` (ocupação, pendentes, arrecadação, próxima feira), `vw_pedidos_detalhados`. Consultadas pelas rotas `GET /api/catalogo`, `/api/resumo-abrigos` e `/api/abrigos/:cnpj/pedidos` (arquivos `sql/view-*.sql`, catálogo `view.queries.ts`, leitura via `DomainRepository.view`, que normaliza NUMERIC e DATE). No frontend, os hooks de `src/store/views.ts` recarregam essas rotas a cada novo snapshot e alimentam o catálogo, a página do abrigo, a visão geral, o contador e a aba de pedidos do painel.
 - **seed.sql:** baseado em `frontend/src/data/mock.ts`, com pelo menos 10 linhas por tabela principal. Por causa dos triggers, insere pedidos como pendentes e decide depois com `UPDATE`, e completa os prontuários com `UPDATE`. Exige banco vazio.
 
 ## Backend (`backend/src/api`)
@@ -51,7 +51,7 @@ Fluxo de uma operação: controller (`/api/...`) → `DomainService` → funçõ
 
 ### SQL do backend: arquivos para implementação manual
 
-O usuário escreve os 73 arquivos de `backend/src/api/sql/` à mão (é o trabalho da disciplina). Cada arquivo contém somente comentários com TODO, finalidade, parâmetros e retorno. Não preencha sem pedido explícito. `sql-loader.ts` lê os arquivos na inicialização e transforma arquivos vazios/somente comentados em string vazia; essas consultas geram 501 `SQL_NOT_IMPLEMENTED`. Arquivo ausente falha na inicialização. Os testes de pendência usam mock do carregador, sem exigir arquivos reais vazios. O Nest copia os assets para `dist/api/sql/`; reinicie a API após editar SQL, mesmo em watch.
+O usuário escreve os arquivos de `backend/src/api/sql/` à mão (é o trabalho da disciplina). Cada arquivo começa com comentários de finalidade, parâmetros e retorno. Não preencha sem pedido explícito. Já implementados: as 4 de transação, as 16 `list`, as 2 chamadas de procedure e as 3 leituras de view. Faltam as escritas (`insert`/`update`/`delete`) e as 3 de foto. `sql-loader.ts` lê os arquivos na inicialização e transforma arquivos vazios/somente comentados em string vazia; essas consultas geram 501 `SQL_NOT_IMPLEMENTED`. Arquivo ausente falha na inicialização. Os testes de pendência usam mock do carregador, sem exigir arquivos reais vazios. O Nest copia os assets para `dist/api/sql/`; reinicie a API após editar SQL, mesmo em watch.
 
 | Arquivo | Entradas | Contrato |
 | --- | --- | --- |
@@ -73,6 +73,7 @@ Contrato das consultas de tabela:
 
 - **Leitura e CRUD genérico:**
   - `GET /dados` devolve o snapshot com as 16 listas.
+  - Views: `GET /catalogo`, `GET /resumo-abrigos`, `GET /abrigos/:cnpj/pedidos`.
   - `GET`, `POST`, `PUT` e `DELETE /:recurso[/:chave]`, em que o recurso é um de: `abrigos`, `animais`, `adotantes`, `pedidos-adocao`, `doadores`, `doacoes`, `voluntarios`, `veterinarios`, `prontuarios`, `atendimentos`, `vacinas`, `feiras`.
 - **Corpos compostos:**
   - `POST /abrigos`: `{abrigo, gestor}`.
@@ -90,10 +91,9 @@ Contrato das consultas de tabela:
 
 ## Pendências principais
 
-1. Preencher o SQL do backend: começar pelas consultas de transação e pelas 16 `list`, que já fazem a interface abrir com a carga.
+1. Preencher as escritas do backend (`insert`/`update`/`delete`), começando por abrigo/coordenador e animal/prontuário.
 2. Criar a tabela de foto: uma por animal, `BYTEA`, MIME, nome e limite de 5 MiB. Depois, suas 3 queries e uma foto real no seed.
-3. Criar rotas de leitura que usem as views, sem substituir `animal.list`.
-4. Documentação final no PDF: MER e modelo relacional atualizados, diagrama da camada de persistência, declaração de uso de IA e o link do GitHub.
+3. Documentação final no PDF: MER e modelo relacional atualizados, diagrama da camada de persistência, declaração de uso de IA e o link do GitHub.
 
 ## Convenções
 
