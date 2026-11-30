@@ -1,8 +1,11 @@
 import { loadSql } from './sql-loader.js';
 import type { Query } from './domain.queries.js';
-export const photoQueries: Record<'get' | 'save' | 'delete', Query> = {
+export const photoQueries: Record<'list' | 'get' | 'save' | 'delete', Query> = {
+  list: { id: 'foto.list', sql: loadSql('list-foto.sql'), params: [],
+    purpose: 'Informar quais animais têm foto, sem trafegar os bytes.',
+    returns: '0..N linhas: id_animal integer, versao bigint (ms de atualizada_em).' },
   get: { id: 'foto.get', sql: loadSql('get-foto.sql'), params: ['$1: id_animal (integer)'],
-    purpose: 'Buscar a única foto do animal na futura tabela de binários; sem codificar em base64.',
+    purpose: 'Buscar a única foto do animal na tabela FOTO_ANIMAL; sem codificar em base64.',
     returns: '0..1 linha: id_animal integer, dados Buffer BYTEA, mime image/jpeg ou image/png, nome string.' },
   save: { id: 'foto.save', sql: loadSql('save-foto.sql'), params: ['$1: id_animal (integer)', '$2: dados (Buffer)', '$3: mime (string)', '$4: nome (string)'],
     purpose: 'Inserir ou substituir atomicamente a única foto do animal, preservando os bytes no PostgreSQL.',

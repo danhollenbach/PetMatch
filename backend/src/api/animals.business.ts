@@ -1,4 +1,5 @@
 import { photoQueries } from './photo.queries.js';
+import { deletePhoto } from './photo.business.js';
 import { BadRequestException } from '@nestjs/common';
 import { check, capacity, noHistory, assertKeys } from './rules.js';
 import { object, validate, past } from './schema.js';
@@ -46,7 +47,7 @@ export async function deleteAnimal(u: UnitOfWork, id: number) {
   const animal = u.require('animal', { id });
   check(animal.status !== 'adotado', 'Não é permitido excluir animal adotado.');
   const record = noHistory(u, id);
-  await u.execute(photoQueries.delete, [id]);
+  await deletePhoto(u, id);
   // O prontuário (sem histórico, garantido por noHistory) sai pelo ON DELETE CASCADE.
   const removed = await u.remove('animal', animal);
   if (record) u.discard('prontuario', record);

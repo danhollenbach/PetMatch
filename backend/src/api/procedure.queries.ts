@@ -3,7 +3,7 @@ import type { Query } from './domain.queries.js';
 
 /**
  * Chamadas das procedures de backend/database/procedures.sql.
- * Implemente os arquivos call-sp-*.sql em api/sql/. Contrato resumido: AGENTS.md (raiz).
+ * O SQL fica nos arquivos call-sp-*.sql de api/sql/ (contrato resumido em AGENTS.md, na raiz).
  * As regras de negócio dessas operações ficam no banco (procedure + triggers);
  * o serviço só valida a entrada, chama a procedure e relê o resultado.
  */

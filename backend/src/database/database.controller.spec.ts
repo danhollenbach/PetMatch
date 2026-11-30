@@ -11,7 +11,7 @@ describe('Diagnóstico do PostgreSQL', () => {
         {
           provide: DatabaseService,
           useValue: {
-            query: vi.fn().mockRejectedValue(new Error('detalhes internos')),
+            ping: vi.fn().mockRejectedValue(new Error('detalhes internos')),
           },
         },
       ],

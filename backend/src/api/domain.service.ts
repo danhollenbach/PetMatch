@@ -3,11 +3,13 @@ import { validateCommand } from './input.js';
 import { DomainRepository, writes } from './repository.js';
 import { animalDeleteWrites, animalWrites, saveAnimal, deleteAnimal, registerShelter, shelterWrites } from './animals.business.js';
 import { adoptionWrites, requestAdoption, decideAdoption } from './adoption.business.js';
-import { clinicalWrites, saveVisit, deleteVisit, applicationWrites, saveApplication } from './clinical.business.js';
-import { teamWrites, saveTeam, unlinkTeam, fairWrites, saveFair, deleteFair } from './team.business.js';
-import { donationWrites, saveDonation, saveSimple, deleteSimple } from './crud.business.js';
+import { clinicalWrites, saveVisit, deleteVisit, applicationWrites, listApplications, saveRecordApplication, deleteApplication } from './clinical.business.js';
+import { teamWrites, saveTeam, unlinkTeam, listTeam, fairWrites, saveFair, deleteFair, listParticipants, replaceParticipants } from './team.business.js';
+import { donationWrites, saveDonation, saveSimple, deleteSimple, listRows, getRow } from './crud.business.js';
 import { id } from './rules.js';
 import { viewQueries } from './view.queries.js';
+import { photoQueries } from './photo.queries.js';
+import { deletePhoto, getPhoto, savePhoto, validatePhoto, type PhotoFile } from './photo.business.js';
 import { keys, schemas, object, validate, type Table } from './schema.js';
 
 export const resources: Record<string, Table> = {
@@ -35,10 +37,27 @@ export class DomainService {
     keyFor('abrigo', cnpj);
     return this.repository.view(viewQueries.pedidosAbrigo, [cnpj]);
   }
-  list(resource: string) { const table = tableFor(resource); return this.repository.transaction([], async u => u.db[table]); }
+  /** Animais com foto no banco (id e versão), para as miniaturas sem baixar os bytes. */
+  async fotos() {
+    const rows = await this.repository.view(photoQueries.list);
+    return rows.map(row => ({ id_animal: Number(row.id_animal), versao: Number(row.versao) }));
+  }
+  photo(value: string) {
+    const animalId = id(value);
+    return this.repository.transaction([photoQueries.get], u => getPhoto(u, animalId));
+  }
+  savePhoto(value: string, input?: PhotoFile) {
+    const animalId = id(value), file = validatePhoto(input);
+    return this.repository.transaction([photoQueries.save], u => savePhoto(u, animalId, file));
+  }
+  deletePhoto(value: string) {
+    const animalId = id(value);
+    return this.repository.transaction([photoQueries.delete], u => deletePhoto(u, animalId));
+  }
+  list(resource: string) { const table = tableFor(resource); return this.repository.transaction([], u => listRows(u, table)); }
   get(resource: string, value: string) {
     const table = tableFor(resource), key = keyFor(table, value);
-    return this.repository.transaction([], async u => u.require(table, key));
+    return this.repository.transaction([], u => getRow(u, table, key));
   }
   create(resource: string, body: unknown) {
     const table = tableFor(resource);
@@ -79,47 +98,41 @@ export class DomainService {
     return this.repository.transaction(adoptionWrites, u => decideAdoption(u, number, body));
   }
   team(cnpj: string, kind: string, body: unknown, cpf?: string) {
-    keyFor('abrigo', cnpj);
-    if (!['voluntarios','veterinarios'].includes(kind)) throw new NotFoundException('Equipe inexistente.');
-    const type = kind === 'voluntarios' ? 'voluntario' : 'veterinario';
+    const type = teamKind(cnpj, kind);
     if (cpf) keyFor(type, cpf);
     return this.repository.transaction(teamWrites, u => cpf ? unlinkTeam(u, cnpj, cpf, type) : saveTeam(u, cnpj, type, body));
   }
   members(cnpj: string, kind: string) {
-    keyFor('abrigo', cnpj);
-    if (!['voluntarios','veterinarios'].includes(kind)) throw new NotFoundException('Equipe inexistente.');
-    return this.repository.transaction([], async u => {
-      u.require('abrigo', { cnpj });
-      return kind === 'voluntarios' ? u.db.atua.filter(a => a.cnpj_abrigo === cnpj)
-        : u.db.vinculo.filter(v => v.cnpj_abrigo === cnpj);
-    });
+    const type = teamKind(cnpj, kind);
+    return this.repository.transaction([], u => listTeam(u, cnpj, type));
   }
-  participation(value: string, input?: unknown) {
+  participants(value: string) {
     const fairId = id(value);
-    return this.repository.transaction(input === undefined ? [] : fairWrites, async u => {
-      const { id: _id, ...feira } = u.require('feira_adocao', { id: fairId });
-      if (input === undefined) return u.db.participa.filter(p => p.id_feira_adocao === fairId);
-      const body = object(input);
-      if (Object.keys(body).some(key => key !== 'participantes')) throw new BadRequestException('Informe apenas participantes.');
-      return saveFair(u, { feira, participantes: body.participantes }, fairId);
-    });
+    return this.repository.transaction([], u => listParticipants(u, fairId));
+  }
+  replaceParticipants(value: string, body: unknown) {
+    const fairId = id(value);
+    return this.repository.transaction(fairWrites, u => replaceParticipants(u, fairId, body));
   }
   listApplications(value: string) {
     const recordId = id(value);
-    return this.repository.transaction([], async u => {
-      u.require('prontuario', { id: recordId });
-      return u.db.aplicacao.filter(a => a.id_prontuario === recordId);
-    });
+    return this.repository.transaction([], u => listApplications(u, recordId));
   }
-  applications(record: string, body: unknown, vaccine?: string, dose?: string, remove = false) {
+  saveApplication(record: string, body: unknown, vaccine?: string, dose?: string) {
     const recordId = id(record);
-    const key = vaccine && dose ? { id_prontuario: recordId, id_vacina: id(vaccine), dose: id(dose) } : undefined;
-    return this.repository.transaction(applicationWrites, u => {
-      u.require('prontuario', { id: recordId });
-      if (remove && key) return u.remove('aplicacao', key);
-      const data = object(body), ap = object(data.aplicacao);
-      if (ap.id_prontuario !== undefined && ap.id_prontuario !== recordId) throw new BadRequestException('Prontuário divergente da rota.');
-      return saveApplication(u, { ...data, aplicacao: { ...ap, id_prontuario: recordId } }, key ? { ...key, data_aplicacao: '', lote: '' } : undefined);
-    });
+    const key = vaccine !== undefined && dose !== undefined ? applicationKey(recordId, vaccine, dose) : undefined;
+    return this.repository.transaction(applicationWrites, u => saveRecordApplication(u, recordId, body, key));
   }
+  removeApplication(record: string, vaccine: string, dose: string) {
+    const key = applicationKey(id(record), vaccine, dose);
+    return this.repository.transaction(applicationWrites, u => deleteApplication(u, key));
+  }
+}
+function teamKind(cnpj: string, kind: string): 'voluntario' | 'veterinario' {
+  keyFor('abrigo', cnpj);
+  if (!['voluntarios','veterinarios'].includes(kind)) throw new NotFoundException('Equipe inexistente.');
+  return kind === 'voluntarios' ? 'voluntario' : 'veterinario';
+}
+function applicationKey(recordId: number, vaccine: string, dose: string) {
+  return { id_prontuario: recordId, id_vacina: id(vaccine), dose: id(dose) };
 }

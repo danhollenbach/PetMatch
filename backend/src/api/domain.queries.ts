@@ -1,7 +1,7 @@
 import { loadSql } from './sql-loader.js';
 import { keys, schemas, tables, type Table } from './schema.js';
 
-/** Implemente o SQL nos arquivos de api/sql/. Contrato resumido: AGENTS.md (raiz). */
+/** Catálogo das consultas: o SQL fica nos arquivos de api/sql/ (contrato resumido em AGENTS.md, na raiz). */
 export interface Query {
   id: string;
   sql: string;

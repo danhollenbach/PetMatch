@@ -18,6 +18,8 @@ export async function saveDonation(u: UnitOfWork, input: unknown, id?: number) {
   if (donor) await u.upsert('doador', donor);
   return id === undefined ? u.insert('doacao', data) : u.update('doacao', { ...data, id });
 }
+export async function listRows<K extends Table>(u: UnitOfWork, table: K) { return u.db[table]; }
+export async function getRow<K extends Table>(u: UnitOfWork, table: K, key: Partial<Row<K>>) { return u.require(table, key); }
 export async function saveSimple<K extends Table>(u: UnitOfWork, table: K, input: unknown, key?: Partial<Row<K>>) {
   if (['animal','pedido_adocao','atendimento','doacao','feira_adocao','atua','vinculo','aplicacao','participa'].includes(table)) {
     throw new BadRequestException('Utilize a operação de negócio específica.');
@@ -71,12 +73,15 @@ const references: Partial<Record<Table, [Table, string, string][]>> = {
   adotante: [['pedido_adocao','cpf_adotante','cpf']],
   vacina: [['aplicacao','id_vacina','id']],
 };
+const historyLabels: Partial<Record<Table, string>> = {
+  animal: 'animais', doacao: 'doações', atendimento: 'atendimentos', pedido_adocao: 'pedidos de adoção', aplicacao: 'aplicações de vacina',
+};
 export function deleteSimple<K extends Table>(u: UnitOfWork, table: K, key: Partial<Row<K>>) {
   const old = u.require(table, key);
   check(table !== 'prontuario', 'Prontuário só pode ser excluído junto ao animal sem histórico.');
   check(table !== 'pedido_adocao', 'Pedidos devem ser decididos e preservados como histórico.');
   for (const [child, foreign, primary] of references[table] ?? []) {
-    check(!(u.db[child] as unknown as Record<string, unknown>[]).some(r => r[foreign] === old[primary as keyof Row<K>]), `Registro referenciado em ${child}.`);
+    check(!(u.db[child] as unknown as Record<string, unknown>[]).some(r => r[foreign] === old[primary as keyof Row<K>]), `Exclusão bloqueada para preservar o histórico: existem registros de ${historyLabels[child] ?? child}.`);
   }
   return u.remove(table, key);
 }
