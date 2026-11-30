@@ -1,4 +1,4 @@
--- TODO: implementar procedure.sp_solicitar_adocao.
+-- procedure.sp_solicitar_adocao.
 -- Objetivo: Chamar a procedure sp_solicitar_adocao: cadastra ou atualiza o ADOTANTE pelo CPF e abre o PEDIDO_ADOCAO pendente. Validações no banco: trg_pedido_exige_animal_disponivel, ux_pedido_pendente_por_adotante e ux_adotante_email.
 -- Parâmetros (na ordem enviada pelo backend):
 --   $1: cpf (string)
@@ -9,3 +9,5 @@
 -- Retorno: Exatamente 1 linha com a coluna p_id_pedido (integer): o Id do pedido criado.
 -- Considerar o argumento INOUT p_id_pedido da procedure; há somente cinco valores de entrada no executor.
 -- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
+-- O 6º argumento é o INOUT p_id_pedido: entra NULL e volta como a coluna p_id_pedido.
+CALL sp_solicitar_adocao($1, $2, $3, $4, $5, NULL);
