@@ -1,7 +1,7 @@
 -- Carga de demonstração do PetMatch. Executado depois de procedures.sql
 -- (05-seed.sql no Compose), só na criação de um volume vazio.
 --
--- Baseada nos dados de exemplo do frontend (frontend/src/data/mock.ts), ampliada
+-- Baseada nos dados de exemplo do protótipo do frontend, ampliada
 -- para ter pelo menos 10 registros nas tabelas principais. Os dados respeitam
 -- os CHECKs, os triggers e as regras do backend:
 --   * IDs SERIAL não são informados: os animais 1..30 e os pedidos 1..15 seguem
@@ -16,7 +16,7 @@
 --   * Datas clínicas e de doação não estão no futuro; atendimentos e aplicações
 --     são posteriores à abertura do prontuário; veterinários atendem só em
 --     abrigos com VINCULO; participantes de feira atuam no abrigo da feira.
--- A foto (dado binário) ainda não faz parte da carga.
+-- As fotos (dado binário) ficam em fotos.sql, executado logo depois (06-fotos.sql).
 
 DO $$
 BEGIN
