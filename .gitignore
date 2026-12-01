@@ -28,3 +28,12 @@ dist-ssr
 *.sln
 *.sw?
 TODO_PESSOAL.md
+
+# Artefatos temporários de validação (evidências finais ficam em docs/validacao)
+tmp/
+__pycache__/
+
+# Evidências brutas e documentos recebidos: manter somente no computador
+docs/validacao/interface/
+docs/validacao/*.txt
+docs/referencias/

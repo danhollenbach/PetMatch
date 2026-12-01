@@ -336,3 +336,86 @@ Não é necessário deixar outra instância da API aberta para executar esses te
 Referências: [configuração do NestJS](https://docs.nestjs.com/application/configuration),
 [pool de conexões](https://node-postgres.com/features/pooling) e
 [consultas parametrizadas](https://node-postgres.com/features/queries).
+
+## Entrega e apresentação final (01/12/2026, 14h)
+
+- [Roteiro de 10 minutos e correspondência com a especificação](docs/APRESENTACAO.md).
+- [PDF final](output/pdf/PetMatch-entrega-final.pdf), [diagramas editáveis](docs/diagramas/petmatch.drawio) e [revisão dos modelos do grupo](docs/diagramas/REVISAO.md).
+- [Resultados e limites da validação](docs/validacao/RESULTADOS.md).
+
+### Atualizar o banco existente sem apagar dados
+
+O merge não reaplica scripts. A atualização abaixo adiciona a foto se ausente,
+recria somente a view de pedidos, corrige o trigger de peso e usa o fuso de Brasília.
+Não altera os registros existentes nem sobrescreve fotos; carrega apenas fotos
+faltantes cujos Id e nome ainda correspondam aos animais da carga.
+
+```bash
+mkdir -p backups
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > backups/antes-finalizacao.dump.local
+python3 scripts/atualizar-banco.py > /tmp/petmatch-atualizacao.sql
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < /tmp/petmatch-atualizacao.sql
+```
+
+Reinicie a API após recompilar (`cd backend && npm run build && npm run start:prod`).
+A migração é transacional e usa o lock da aplicação; dependências externas da view
+fazem a atualização falhar sem `CASCADE`, em vez de remover objetos de terceiros.
+`backups/*.local` é ignorado pelo Git. Não use `down -v` no banco que deseja preservar.
+
+### Validação em ambiente descartável
+
+Instale as dependências com `npm ci` em `backend/` e `frontend/`. Com o Docker ativo:
+
+```bash
+./scripts/validar-isolado.sh
+```
+
+O script recria **somente** o projeto `petmatch-validacao`, porta **55433**, com volume
+próprio. Executa regressões de peso, 14 testes e2e, uma migração idempotente e auditoria.
+A suite ampliada só roda com `PETMATCH_VALIDACAO=1` e `POSTGRES_PORT=55433`; nunca
+aponte essa porta para um banco com dados que devam ser preservados. Os demais testes
+continuam disponíveis por `npm test`, `npm run build` e `npm run lint` no backend,
+e build/lint no frontend. Os 64 contratos de SQL são verificados sem alterar os arquivos do grupo.
+
+Para ensaiar a interface, inicie em terminais separados:
+
+```bash
+# Terminal 1 (na raiz)
+cd backend
+PORT=3300 POSTGRES_PORT=55433 npm run start:prod
+
+# Terminal 2 (na raiz)
+cd frontend
+PORT=3300 npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
+```
+
+Acesse `http://127.0.0.1:5174`. O seletor de abrigo é uma sessão em memória e volta a
+Visitante após recarregar; os dados persistem no PostgreSQL. Se usar o ensaio automatizado,
+instale Playwright fora do projeto ou forneça `PLAYWRIGHT_MODULE` com o caminho do módulo;
+o script usa Chrome instalado e grava evidências locais em `docs/validacao/interface`, ignoradas pelo Git.
+
+```bash
+# Apenas no ambiente isolado, para a demonstração de falha após inserções:
+docker compose -p petmatch-validacao exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backend/database/validacao-falha-instalar.sql
+node scripts/validar-interface.cjs
+node scripts/validar-adocao-interface.cjs
+# Sempre remover o ponto de falha após o ensaio:
+docker compose -p petmatch-validacao exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < backend/database/validacao-falha-remover.sql
+```
+
+O ensaio automatizado espera seu abrigo `00000000880001` ausente; se for interrompido,
+recrie apenas o ambiente descartável antes de repetir. O teste de rollback envia a
+observação `VALIDACAO_ROLLBACK`: a falha de teste ocorre após inserir animal e prontuário,
+e compara o snapshot anterior/posterior. Essa função não pertence ao banco da apresentação.
+
+### Reprodução do PDF
+
+```bash
+python3 -m venv /tmp/petmatch-pdf-venv
+/tmp/petmatch-pdf-venv/bin/pip install reportlab
+/tmp/petmatch-pdf-venv/bin/python docs/gerar_entrega.py
+```
+
+A saída é um único PDF em `output/pdf/`, com diagramas vetoriais e fonte editável
+para diagrams.net. Tipos, chaves e FKs vêm do schema. Após alterar o banco, regenere e
+revise visualmente as páginas. O envio no Aprender3 e o comprovante não são automáticos.

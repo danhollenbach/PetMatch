@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="766" height="290" preserveAspectRatio="xMinYMin meet" viewBox="0 0 766 290" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="766" height="290"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-290)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="195" width="180" height="65" rx="6" ry="0" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,93%,94%); fill-rule: evenodd;"/>
+			<text x="62.489000000000004" y="223.5" style="font-family: Helvetica-Bold; font-size: 11px;fill: rgb(7%,23%,31%); stroke:none;" transform="translate(0,447) scale(1,-1)">Tela React</text>
+			<text x="51.524" y="208" style="font-family: Times-Roman; font-size: 8px;fill: rgb(13%,21%,27%); stroke:none;" transform="translate(0,416) scale(1,-1)">AnimalDialog + actions</text>
+			<path d="M 180,227 L 194,227 Z" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="193 227, 187 230, 187 224" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,49%,55%); fill-rule: evenodd;"/>
+			<rect x="194" y="195" width="180" height="65" rx="6" ry="0" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,93%,94%); fill-rule: evenodd;"/>
+			<text x="257.721" y="223.5" style="font-family: Helvetica-Bold; font-size: 11px;fill: rgb(7%,23%,31%); stroke:none;" transform="translate(0,447) scale(1,-1)">Controller</text>
+			<text x="244.12" y="208" style="font-family: Times-Roman; font-size: 8px;fill: rgb(13%,21%,27%); stroke:none;" transform="translate(0,416) scale(1,-1)">DomainController.create</text>
+			<path d="M 374,227 L 388,227 Z" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="387 227, 381 230, 381 224" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,49%,55%); fill-rule: evenodd;"/>
+			<rect x="388" y="195" width="180" height="65" rx="6" ry="0" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,93%,94%); fill-rule: evenodd;"/>
+			<text x="458.1285" y="223.5" style="font-family: Helvetica-Bold; font-size: 11px;fill: rgb(7%,23%,31%); stroke:none;" transform="translate(0,447) scale(1,-1)">Serviço</text>
+			<text x="433.532" y="208" style="font-family: Times-Roman; font-size: 8px;fill: rgb(13%,21%,27%); stroke:none;" transform="translate(0,416) scale(1,-1)">DomainService + validação</text>
+			<path d="M 568,227 L 582,227 Z" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="581 227, 575 230, 575 224" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,49%,55%); fill-rule: evenodd;"/>
+			<rect x="582" y="195" width="180" height="65" rx="6" ry="0" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,93%,94%); fill-rule: evenodd;"/>
+			<text x="650.3025" y="223.5" style="font-family: Helvetica-Bold; font-size: 11px;fill: rgb(7%,23%,31%); stroke:none;" transform="translate(0,447) scale(1,-1)">Negócio</text>
+			<text x="652.892" y="208" style="font-family: Times-Roman; font-size: 8px;fill: rgb(13%,21%,27%); stroke:none;" transform="translate(0,416) scale(1,-1)">saveAnimal</text>
+			<path d="M 672,195 L 672,115 Z" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="672 115, 669 121, 675 121" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,49%,55%); fill-rule: evenodd;"/>
+			<rect x="582" y="50" width="180" height="65" rx="6" ry="0" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,93%,94%); fill-rule: evenodd;"/>
+			<text x="644.489" y="78.5" style="font-family: Helvetica-Bold; font-size: 11px;fill: rgb(7%,23%,31%); stroke:none;" transform="translate(0,157) scale(1,-1)">Transação</text>
+			<text x="618.004" y="63" style="font-family: Times-Roman; font-size: 8px;fill: rgb(13%,21%,27%); stroke:none;" transform="translate(0,126) scale(1,-1)">DomainRepository / UnitOfWork</text>
+			<path d="M 582,82 L 568,82 Z" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="568 82, 574 85, 574 79" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,49%,55%); fill-rule: evenodd;"/>
+			<rect x="388" y="50" width="180" height="65" rx="6" ry="0" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,93%,94%); fill-rule: evenodd;"/>
+			<text x="452.3205" y="78.5" style="font-family: Helvetica-Bold; font-size: 11px;fill: rgb(7%,23%,31%); stroke:none;" transform="translate(0,157) scale(1,-1)">Execução</text>
+			<text x="426.46" y="63" style="font-family: Times-Roman; font-size: 8px;fill: rgb(13%,21%,27%); stroke:none;" transform="translate(0,126) scale(1,-1)">QueryRunner / DatabaseService</text>
+			<path d="M 388,82 L 374,82 Z" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="374 82, 380 85, 380 79" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,49%,55%); fill-rule: evenodd;"/>
+			<rect x="194" y="50" width="180" height="65" rx="6" ry="0" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,93%,94%); fill-rule: evenodd;"/>
+			<text x="252.2155" y="78.5" style="font-family: Helvetica-Bold; font-size: 11px;fill: rgb(7%,23%,31%); stroke:none;" transform="translate(0,157) scale(1,-1)">PostgreSQL</text>
+			<text x="238.084" y="63" style="font-family: Times-Roman; font-size: 8px;fill: rgb(13%,21%,27%); stroke:none;" transform="translate(0,126) scale(1,-1)">INSERT ANIMAL + trigger</text>
+			<path d="M 194,82 L 180,82 Z" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1;"/>
+			<polygon points="180 82, 186 85, 186 79" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(8%,49%,55%); fill-rule: evenodd;"/>
+			<rect x="0" y="50" width="180" height="65" rx="6" ry="0" style="stroke: rgb(8%,49%,55%); stroke-linecap: butt; stroke-width: 1; fill: rgb(90%,93%,94%); fill-rule: evenodd;"/>
+			<text x="68.9185" y="78.5" style="font-family: Helvetica-Bold; font-size: 11px;fill: rgb(7%,23%,31%); stroke:none;" transform="translate(0,157) scale(1,-1)">Retorno</text>
+			<text x="34.156" y="63" style="font-family: Times-Roman; font-size: 8px;fill: rgb(13%,21%,27%); stroke:none;" transform="translate(0,126) scale(1,-1)">Prontuário + COMMIT + snapshot</text>
+		</g>
+	</g>
+</svg>
