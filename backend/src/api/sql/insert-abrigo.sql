@@ -10,7 +10,6 @@
 --   $7: uf (text)
 --   $8: cidade (text)
 -- Retorno: exatamente 1 linha completa (cnpj, nome, telefone, capacidade, logradouro, cep, uf, cidade). rowCount = 1; devolver a linha gravada.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 INSERT INTO abrigo (cnpj, nome, telefone, capacidade, logradouro, cep, uf, cidade)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 RETURNING *;

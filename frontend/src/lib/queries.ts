@@ -1,8 +1,8 @@
 import type { Database } from "@/types/db"
 
 /**
- * Leituras com "JOINs" sobre o banco em memória. Cada função corresponde a
- * uma consulta SQL que o backend executará futuramente.
+ * Junções feitas no cliente sobre o snapshot de GET /api/dados (as 16 tabelas).
+ * Catálogo, resumo dos abrigos e pedidos vêm das views do banco (store/views.ts).
  */
 
 export const abrigoPorCnpj = (db: Database, cnpj: string) => db.abrigo.find((a) => a.cnpj === cnpj)
@@ -27,19 +27,6 @@ export const atendimentosDoProntuario = (db: Database, idProntuario: number) =>
     .filter((at) => at.id_prontuario === idProntuario)
     .map((at) => ({ ...at, veterinario: db.veterinario.find((v) => v.cpf === at.cpf_veterinario)! }))
     .sort((a, b) => b.data.localeCompare(a.data))
-
-/** PEDIDO_ADOCAO ⋈ ANIMAL ⋈ ADOTANTE, filtrado pelo abrigo do animal */
-export const pedidosDoAbrigo = (db: Database, cnpj: string) =>
-  db.pedido_adocao
-    .map((p) => ({
-      ...p,
-      animal: db.animal.find((a) => a.id === p.id_animal)!,
-      adotante: db.adotante.find((a) => a.cpf === p.cpf_adotante)!,
-    }))
-    .filter((p) => p.animal.cnpj_abrigo === cnpj)
-    .sort((a, b) => b.data_pedido.localeCompare(a.data_pedido) || b.id - a.id)
-
-export type PedidoCompleto = ReturnType<typeof pedidosDoAbrigo>[number]
 
 /** VOLUNTARIO ⋈ ATUA */
 export const voluntariosDoAbrigo = (db: Database, cnpj: string) =>

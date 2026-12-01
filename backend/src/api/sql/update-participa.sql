@@ -5,7 +5,6 @@
 --   $2: id_feira_adocao (number)
 -- Retorno: exatamente 1 linha completa (cpf_voluntario, id_feira_adocao). rowCount = 1; devolver a linha gravada.
 -- Não há campos mutáveis além da chave; não utilizado nos fluxos atuais.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 -- Sem colunas além da chave: a atualização só confirma que a linha existe e a devolve.
 UPDATE participa
    SET cpf_voluntario = cpf_voluntario

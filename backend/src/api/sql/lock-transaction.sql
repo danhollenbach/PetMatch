@@ -3,6 +3,5 @@
 -- Parâmetros (na ordem enviada pelo backend):
 --   Nenhum.
 -- Retorno: Resultado ignorado.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 -- Chave constante do PetMatch; o lock é liberado sozinho no COMMIT ou ROLLBACK.
 SELECT pg_advisory_xact_lock(hashtext('petmatch'));

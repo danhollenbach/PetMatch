@@ -85,6 +85,18 @@ CREATE TABLE ANIMAL (
     CONSTRAINT ck_animal_especie CHECK (Especie IN ('cachorro', 'gato'))
 );
 
+-- Dado binário: a foto do animal é guardada no próprio banco (BYTEA), uma por
+-- animal, e sai junto com ele (ON DELETE CASCADE).
+CREATE TABLE FOTO_ANIMAL (
+    Id_animal     INT          PRIMARY KEY REFERENCES ANIMAL (Id) ON DELETE CASCADE,
+    Dados         BYTEA        NOT NULL,
+    Mime          VARCHAR(10)  NOT NULL,
+    Nome          VARCHAR(120) NOT NULL,
+    Atualizada_em TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT ck_foto_mime    CHECK (Mime IN ('image/jpeg', 'image/png')),
+    CONSTRAINT ck_foto_tamanho CHECK (octet_length(Dados) BETWEEN 1 AND 5242880)
+);
+
 CREATE TABLE PRONTUARIO (
     Id            SERIAL       PRIMARY KEY,
     Id_animal     INT          NOT NULL UNIQUE REFERENCES ANIMAL (Id) ON DELETE CASCADE,

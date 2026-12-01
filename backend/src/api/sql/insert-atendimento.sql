@@ -9,7 +9,6 @@
 --   $6: tipo (text)
 --   $7: peso (number, nullable)
 -- Retorno: exatamente 1 linha completa (id, cpf_veterinario, id_prontuario, data, diagnostico, tratamento, tipo, peso). rowCount = 1; devolver a linha gravada.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 INSERT INTO atendimento (cpf_veterinario, id_prontuario, data, diagnostico, tratamento, tipo, peso)
 VALUES ($1, $2, $3, $4, $5, $6, $7)
 RETURNING *;

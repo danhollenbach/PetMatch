@@ -1,10 +1,8 @@
 import type {
-  Especie,
   EspecieAlvo,
   StatusAnimal,
   StatusPedido,
   TipoAtendimento,
-  TipoDoacao,
 } from "@/types/db"
 
 export const onlyDigits = (v: string) => v.replace(/\D/g, "")
@@ -97,11 +95,6 @@ export const especieLabel: Record<EspecieAlvo, string> = {
   ambos: "Cães e gatos",
 }
 
-export const especieOptions: { value: Especie; label: string }[] = [
-  { value: "cachorro", label: "Cachorro" },
-  { value: "gato", label: "Gato" },
-]
-
 export const statusAnimalLabel: Record<StatusAnimal, string> = {
   disponivel: "Disponível",
   em_tratamento: "Em tratamento",
@@ -121,11 +114,6 @@ export const tipoAtendimentoLabel: Record<TipoAtendimento, string> = {
   exame: "Exame",
   cirurgia: "Cirurgia",
   emergencia: "Emergência",
-}
-
-export const tipoDoacaoLabel: Record<TipoDoacao, string> = {
-  dinheiro: "Dinheiro",
-  insumo: "Insumos",
 }
 
 export const FUNCOES = [

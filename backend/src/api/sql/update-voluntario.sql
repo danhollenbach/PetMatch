@@ -6,7 +6,6 @@
 --   $3: telefone (text, nullable)
 --   $4: cpf (text)
 -- Retorno: exatamente 1 linha completa (cpf, email, nome, telefone). rowCount = 1; devolver a linha gravada.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 UPDATE voluntario
    SET email = $1,
        nome = $2,

@@ -12,8 +12,8 @@ type CardAbrigo = Pick<Abrigo, "cnpj" | "nome" | "cidade" | "uf">
 export function AnimalCard({ animal, abrigo }: { animal: CardAnimal; abrigo?: CardAbrigo }) {
   const SexIcon = animal.sexo === "M" ? Mars : Venus
   return (
-    <article className="group relative flex flex-col gap-3 rounded-3xl bg-card p-3 ring-1 ring-foreground/5 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/20 hover:ring-primary/40">
-      <AnimalArt especie={animal.especie} seed={animal.id} className="aspect-[16/9] w-full sm:aspect-[4/3]" />
+    <article className="group relative flex flex-col gap-3 rounded-3xl bg-card p-3 ring-1 ring-border shadow-sm shadow-primary/5 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/15 hover:ring-primary/40">
+      <AnimalArt especie={animal.especie} seed={animal.id} idAnimal={animal.id} alt={`Foto de ${animal.nome}`} className="aspect-[16/9] w-full sm:aspect-[4/3]" />
       <div className="grid gap-1.5 px-1 pb-1">
         <div className="flex items-center justify-between gap-2">
           <h3 className="truncate text-lg font-semibold">
@@ -21,7 +21,7 @@ export function AnimalCard({ animal, abrigo }: { animal: CardAnimal; abrigo?: Ca
               {animal.nome}
             </Link>
           </h3>
-          <SexIcon className={animal.sexo === "M" ? "size-4 text-sky-300" : "size-4 text-pink-300"} aria-label={animal.sexo === "M" ? "Macho" : "Fêmea"} />
+          <SexIcon className={animal.sexo === "M" ? "size-4 text-sexo-macho" : "size-4 text-sexo-femea"} aria-label={animal.sexo === "M" ? "Macho" : "Fêmea"} />
         </div>
         <p className="truncate text-sm text-muted-foreground">
           {animal.raca} · {idade(animal.data_nascimento)}

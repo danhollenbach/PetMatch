@@ -1,8 +1,8 @@
 import { Link, useSearchParams } from "react-router-dom"
-import { Building2, CalendarHeart, ExternalLink, Inbox, LayoutDashboard, Pencil, Users } from "lucide-react"
+import { Building2, CalendarHeart, ClipboardList, ExternalLink, Inbox, LayoutDashboard, Pencil, Trash2, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { EmptyState } from "@/components/common"
+import { Confirm, EmptyState, attempt } from "@/components/common"
 import { ShelterDialog } from "@/components/dialogs/ShelterDialog"
 import { applyMask } from "@/lib/format"
 import { abrigoPorCnpj } from "@/lib/queries"
@@ -11,17 +11,18 @@ import { useResumoAbrigo } from "@/store/views"
 import { useSession } from "@/store/session"
 import { FairsTab } from "./panel/FairsTab"
 import { OverviewTab } from "./panel/OverviewTab"
+import { RegistryTab } from "./panel/RegistryTab"
 import { RequestsTab } from "./panel/RequestsTab"
 import { TeamTab } from "./panel/TeamTab"
 
 const tabClass = "rounded-full px-4 dark:data-active:border-transparent dark:data-active:bg-primary/15 dark:data-active:text-primary"
 
-const ABAS = ["geral", "pedidos", "equipe", "feiras"] as const
+const ABAS = ["geral", "pedidos", "equipe", "feiras", "cadastros"] as const
 type Aba = (typeof ABAS)[number]
 
 /** Área exclusiva do abrigo: Visão geral, Pedidos, Equipe e Feiras em abas (sincronizadas com ?aba=). */
 export function PanelPage() {
-  const { db } = useDb()
+  const { db, actions } = useDb()
   const { cnpj, setCnpj } = useSession()
   const [params, setParams] = useSearchParams()
   const abrigo = cnpj ? abrigoPorCnpj(db, cnpj) : undefined
@@ -64,6 +65,17 @@ export function PanelPage() {
               <ExternalLink /> Página pública
             </Link>
           </Button>
+          <Confirm
+            title={`Excluir ${abrigo.nome}?`}
+            description="A exclusão só é permitida para abrigos sem animais e sem doações registradas (esse histórico é preservado). Equipe, vínculos de veterinários e feiras do abrigo também são removidos; os cadastros das pessoas continuam na plataforma."
+            confirmLabel="Excluir abrigo"
+            onConfirm={async () => {
+              const ok = await attempt(() => actions.removerAbrigo(abrigo.cnpj), "Abrigo excluído.")
+              if (ok) setCnpj(null)
+              return ok
+            }}
+            trigger={<Button variant="outline" className="text-destructive"><Trash2 /> Excluir abrigo</Button>}
+          />
         </div>
       </header>
 
@@ -87,6 +99,9 @@ export function PanelPage() {
             <TabsTrigger value="feiras" className={tabClass}>
               <CalendarHeart /> Feiras
             </TabsTrigger>
+            <TabsTrigger value="cadastros" className={tabClass}>
+              <ClipboardList /> Cadastros
+            </TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="geral">
@@ -100,6 +115,9 @@ export function PanelPage() {
         </TabsContent>
         <TabsContent value="feiras">
           <FairsTab cnpj={abrigo.cnpj} />
+        </TabsContent>
+        <TabsContent value="cadastros">
+          <RegistryTab />
         </TabsContent>
       </Tabs>
     </div>

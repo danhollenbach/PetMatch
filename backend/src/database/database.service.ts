@@ -6,6 +6,10 @@ import {
   type OnModuleInit,
 } from '@nestjs/common';
 import { Pool, type QueryResult, type QueryResultRow } from 'pg';
+import { loadSql } from '../api/sql-loader.js';
+
+/** Consulta de diagnóstico em api/sql/health-check.sql (todo SQL da aplicação fica em arquivos .sql). */
+const healthSql = loadSql('health-check.sql');
 
 @Injectable()
 export class DatabaseService implements OnModuleInit, OnModuleDestroy {
@@ -14,8 +18,13 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   constructor(@Inject(Pool) private readonly pool: Pool) {}
 
   async onModuleInit(): Promise<void> {
-    await this.query('SELECT 1');
+    await this.ping();
     this.logger.log('Conexão com PostgreSQL estabelecida.');
+  }
+
+  /** Executa health-check.sql; rejeita se o banco estiver inacessível. */
+  async ping(): Promise<void> {
+    await this.query(healthSql);
   }
 
   query<Row extends QueryResultRow = QueryResultRow>(

@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { check, unique, assertKeys } from './rules.js';
 import { object, validate } from './schema.js';
 import { type UnitOfWork, writes } from './repository.js';
@@ -50,4 +51,20 @@ export async function deleteFair(u: UnitOfWork, id: number) {
   u.require('feira_adocao', { id });
   for (const p of u.db.participa.filter(p => p.id_feira_adocao === id)) await u.remove('participa', p);
   return u.remove('feira_adocao', { id });
+}
+
+export async function listTeam(u: UnitOfWork, cnpj: string, kind: 'voluntario' | 'veterinario') {
+  u.require('abrigo', { cnpj });
+  return kind === 'voluntario' ? u.db.atua.filter(a => a.cnpj_abrigo === cnpj) : u.db.vinculo.filter(v => v.cnpj_abrigo === cnpj);
+}
+export async function listParticipants(u: UnitOfWork, fairId: number) {
+  u.require('feira_adocao', { id: fairId });
+  return u.db.participa.filter(p => p.id_feira_adocao === fairId);
+}
+/** Substitui só os participantes, mantendo os dados da feira (mesma regra de saveFair). */
+export async function replaceParticipants(u: UnitOfWork, fairId: number, input: unknown) {
+  const { id: _id, ...feira } = u.require('feira_adocao', { id: fairId });
+  const body = object(input);
+  if (Object.keys(body).some(key => key !== 'participantes')) throw new BadRequestException('Informe apenas participantes.');
+  return saveFair(u, { feira, participantes: body.participantes }, fairId);
 }

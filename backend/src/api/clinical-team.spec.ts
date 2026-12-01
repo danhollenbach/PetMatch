@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fixture, animal, person, shelter, record } from '../../test/business.fixture.js';
 import { saveVisit, deleteVisit, saveApplication } from './clinical.business.js';
 import { saveTeam, unlinkTeam, saveFair, deleteFair } from './team.business.js';
-import { validatePhoto } from './photo.controller.js';
+import { validatePhoto } from './photo.business.js';
 import { saveSimple } from './crud.business.js';
 
 const vet = { ...person, crmv: 'DF-123' };

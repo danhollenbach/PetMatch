@@ -9,7 +9,6 @@
 --   $6: id (number)
 -- Retorno: exatamente 1 linha completa (id, id_animal, data_abertura, alergias, observacoes, peso). rowCount = 1; devolver a linha gravada.
 -- O prontuário é criado pelo trigger do animal; esta query completa/atualiza o registro existente.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 UPDATE prontuario
    SET id_animal = $1,
        data_abertura = $2,

@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { check, unique, recordAnimal, assertKeys } from './rules.js';
 import { object, validate, past } from './schema.js';
 import { type UnitOfWork, writes } from './repository.js';
@@ -48,4 +49,21 @@ export async function saveApplication(u: UnitOfWork, input: unknown, oldKey?: Ap
   if (newVaccine) data.id_vacina = (await u.insert('vacina', newVaccine)).id;
   check(!u.find('aplicacao', data), 'Esta dose da vacina já foi registrada.');
   return u.insert('aplicacao', data);
+}
+
+export type ApplicationKey = Pick<Aplicacao, 'id_prontuario' | 'id_vacina' | 'dose'>;
+export async function listApplications(u: UnitOfWork, recordId: number) {
+  u.require('prontuario', { id: recordId });
+  return u.db.aplicacao.filter(a => a.id_prontuario === recordId);
+}
+/** Registra (sem key) ou corrige (com key) uma aplicação do prontuário indicado na rota. */
+export async function saveRecordApplication(u: UnitOfWork, recordId: number, input: unknown, key?: ApplicationKey) {
+  u.require('prontuario', { id: recordId });
+  const data = object(input), ap = object(data.aplicacao);
+  if (ap.id_prontuario !== undefined && ap.id_prontuario !== recordId) throw new BadRequestException('Prontuário divergente da rota.');
+  return saveApplication(u, { ...data, aplicacao: { ...ap, id_prontuario: recordId } }, key ? { ...key, data_aplicacao: '', lote: '' } : undefined);
+}
+export async function deleteApplication(u: UnitOfWork, key: ApplicationKey) {
+  u.require('prontuario', { id: key.id_prontuario });
+  return u.remove('aplicacao', key);
 }

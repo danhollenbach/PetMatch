@@ -36,7 +36,7 @@ export function ShelterPage() {
 
   return (
     <div className="grid gap-8">
-      <section className="grid gap-6 rounded-3xl bg-card p-5 ring-1 ring-foreground/5 sm:p-7 lg:grid-cols-[1fr_340px]">
+      <section className="grid gap-6 rounded-3xl bg-card p-5 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-7 lg:grid-cols-[1fr_340px]">
         <div className="grid content-start gap-4">
           <div className="flex items-start gap-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-3xl bg-primary text-primary-foreground">
@@ -126,11 +126,11 @@ export function ShelterPage() {
           <CalendarHeart className="size-5 text-primary" /> Próximas feiras de adoção
         </h2>
         {feiras.length === 0 ? (
-          <p className="rounded-3xl bg-card px-5 py-4 text-sm text-muted-foreground ring-1 ring-foreground/5">Nenhuma feira agendada no momento.</p>
+          <p className="rounded-3xl bg-card px-5 py-4 text-sm text-muted-foreground ring-1 ring-border shadow-sm shadow-primary/5">Nenhuma feira agendada no momento.</p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {feiras.map((f) => (
-              <div key={f.id} className="flex items-center gap-4 rounded-3xl bg-card p-4 ring-1 ring-foreground/5">
+              <div key={f.id} className="flex items-center gap-4 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5">
                 <DateBlock iso={f.data} />
                 <div className="grid min-w-0">
                   <p className="truncate font-medium">{f.nome}</p>

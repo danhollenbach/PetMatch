@@ -15,7 +15,7 @@ export class DatabaseController {
   @Get()
   async check() {
     try {
-      await this.database.query('SELECT 1');
+      await this.database.ping();
       return { status: 'ok', database: 'up' };
     } catch {
       throw new ServiceUnavailableException({

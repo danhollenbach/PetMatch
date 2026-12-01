@@ -11,7 +11,6 @@
 --   $8: especie (text)
 --   $9: id (number)
 -- Retorno: exatamente 1 linha completa (id, cnpj_abrigo, sexo, nome, data_nascimento, raca, status, castrado, especie). rowCount = 1; devolver a linha gravada.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 UPDATE animal
    SET cnpj_abrigo = $1,
        sexo = $2,

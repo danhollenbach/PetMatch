@@ -4,5 +4,4 @@
 --   $1: id_pedido (integer)
 --   $2: decisao (aprovado | reprovado)
 -- Retorno: Nenhuma linha exigida.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 CALL sp_decidir_pedido($1, $2);

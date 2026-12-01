@@ -1,12 +1,12 @@
 import { AnimalPhoto } from "@/components/AnimalPhoto"
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, Building2, Heart, HeartPulse, Pencil, PawPrint, ShieldCheck, Stethoscope, Syringe } from "lucide-react"
+import { ArrowLeft, Building2, Heart, HeartPulse, Pencil, PawPrint, ShieldCheck, Stethoscope, Syringe, Trash2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Confirm, attempt, EmptyState, Info, StatusAnimalBadge } from "@/components/common"
 import { AdoptionDialog } from "@/components/dialogs/AdoptionDialog"
 import { AnimalDialog } from "@/components/dialogs/AnimalDialog"
-import { VaccineDialog, VisitDialog } from "@/components/dialogs/ClinicalDialogs"
+import { ApplicationEditDialog, VaccineDialog, VisitDialog } from "@/components/dialogs/ClinicalDialogs"
 import {
   applyMask,
   especieLabel,
@@ -56,7 +56,7 @@ export function AnimalPage() {
         )}
       </div>
 
-      <section className="grid gap-6 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 sm:p-6 md:grid-cols-[minmax(0,380px)_1fr]">
+      <section className="grid gap-6 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-6 md:grid-cols-[minmax(0,380px)_1fr]">
         <div className="relative">
           <AnimalPhoto key={animal.id} animal={animal} editable={membro} />
           <StatusAnimalBadge status={animal.status} className="absolute top-4 left-4 h-6 px-3 text-sm" />
@@ -130,7 +130,7 @@ export function AnimalPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="grid content-start gap-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/5 sm:p-6">
+        <section className="grid content-start gap-4 rounded-3xl bg-card p-5 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <HeartPulse className="size-5 text-primary" /> Prontuário
           </h2>
@@ -146,7 +146,7 @@ export function AnimalPage() {
           </div>
         </section>
 
-        <section className="grid content-start gap-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/5 sm:p-6">
+        <section className="grid content-start gap-4 rounded-3xl bg-card p-5 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Syringe className="size-5 text-primary" /> Vacinas aplicadas
             <span className="text-sm font-normal text-muted-foreground">({vacinas.length})</span>
@@ -167,6 +167,22 @@ export function AnimalPage() {
                     </span>
                   </span>
                   <span className="text-sm text-muted-foreground">{formatDate(v.data_aplicacao)}</span>
+                  {membro && (
+                    <span className="flex shrink-0">
+                      <ApplicationEditDialog
+                        aplicacao={v}
+                        nomeVacina={v.vacina.nome}
+                        trigger={<Button variant="ghost" size="icon-sm" aria-label={`Editar ${v.vacina.nome} dose ${v.dose}`}><Pencil /></Button>}
+                      />
+                      <Confirm
+                        title={`Excluir ${v.vacina.nome} (dose ${v.dose})?`}
+                        description="Use para corrigir um registro lançado por engano. A aplicação sai do histórico de vacinação do animal."
+                        confirmLabel="Excluir"
+                        onConfirm={() => attempt(() => actions.removerAplicacao(v), "Aplicação excluída.")}
+                        trigger={<Button variant="ghost" size="icon-sm" aria-label={`Excluir ${v.vacina.nome} dose ${v.dose}`}><Trash2 /></Button>}
+                      />
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -175,7 +191,7 @@ export function AnimalPage() {
       </div>
 
       {membro && (
-        <section className="grid gap-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/5 sm:p-6">
+        <section className="grid gap-4 rounded-3xl bg-card p-5 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Stethoscope className="size-5 text-primary" /> Histórico de atendimentos
@@ -196,7 +212,22 @@ export function AnimalPage() {
                     <span className="text-sm text-muted-foreground">
                       · {at.veterinario.nome} (CRMV {at.veterinario.crmv})
                     </span>
-                    {at.peso != null && <span className="ml-auto text-sm text-muted-foreground">{formatPeso(at.peso)}</span>}
+                    <span className="ml-auto flex items-center gap-1">
+                      {at.peso != null && <span className="mr-1 text-sm text-muted-foreground">{formatPeso(at.peso)}</span>}
+                      <VisitDialog
+                        animal={animal}
+                        prontuario={pront}
+                        atendimento={at}
+                        trigger={<Button variant="ghost" size="icon-sm" aria-label="Editar atendimento"><Pencil /></Button>}
+                      />
+                      <Confirm
+                        title="Excluir atendimento?"
+                        description="Use para corrigir um registro lançado por engano. O peso do prontuário é recalculado pelos atendimentos restantes."
+                        confirmLabel="Excluir"
+                        onConfirm={() => attempt(() => actions.removerAtendimento(at.id), "Atendimento excluído.")}
+                        trigger={<Button variant="ghost" size="icon-sm" aria-label="Excluir atendimento"><Trash2 /></Button>}
+                      />
+                    </span>
                   </div>
                   <p className="mt-2">{at.diagnostico}</p>
                   {at.tratamento && (

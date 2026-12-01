@@ -7,7 +7,6 @@
 --   $4: data (date)
 --   $5: id (number)
 -- Retorno: exatamente 1 linha completa (id, cnpj_abrigo, nome, logradouro, data). rowCount = 1; devolver a linha gravada.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 UPDATE feira_adocao
    SET cnpj_abrigo = $1,
        nome = $2,

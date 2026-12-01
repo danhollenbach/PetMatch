@@ -1,5 +1,5 @@
 import { json, request } from "../lib/api"
-import type { Abrigo, Adotante, Animal, Aplicacao, Atendimento, Doacao, Doador, EspecieAlvo, FeiraAdocao, Prontuario, Veterinario, Voluntario } from "@/types/db"
+import type { Abrigo, Adotante, Animal, Aplicacao, Atendimento, Doacao, Doador, EspecieAlvo, FeiraAdocao, Prontuario, Vacina, Veterinario, Voluntario } from "@/types/db"
 
 type OptionalId<T> = Omit<T, "id"> & { id?: number }
 export function createApiActions(reload: () => Promise<void>) {
@@ -34,5 +34,25 @@ export function createApiActions(reload: () => Promise<void>) {
     removerAnimal: (id: number) => mutate(`/animais/${id}`, "DELETE"),
     removerAtendimento: (id: number) => mutate(`/atendimentos/${id}`, "DELETE"),
     removerAplicacao: (ap: Aplicacao) => mutate(`/prontuarios/${ap.id_prontuario}/aplicacoes/${ap.id_vacina}/${ap.dose}`, "DELETE"),
+    atualizarAplicacao: (ap: Aplicacao) =>
+      mutate(`/prontuarios/${ap.id_prontuario}/aplicacoes/${ap.id_vacina}/${ap.dose}`, "PUT", { aplicacao: ap }),
+    atualizarAtendimento: ({ id, ...at }: Atendimento) => mutate(`/atendimentos/${id}`, "PUT", at),
+    removerAbrigo: (cnpj: string) => mutate(`/abrigos/${cnpj}`, "DELETE"),
+    atualizarDoacao: (id: number, doacao: Omit<Doacao, "id" | "documento_doador">, doador: Doador | null) =>
+      mutate(`/doacoes/${id}`, "PUT", { doacao, doador }),
+    removerDoacao: (id: number) => mutate(`/doacoes/${id}`, "DELETE"),
+    criarAdotante: (adotante: Adotante) => mutate("/adotantes", "POST", adotante),
+    atualizarAdotante: ({ cpf, ...adotante }: Adotante) => mutate(`/adotantes/${cpf}`, "PUT", adotante),
+    removerAdotante: (cpf: string) => mutate(`/adotantes/${cpf}`, "DELETE"),
+    salvarDoador: (doador: Doador, novo: boolean) => {
+      const { documento, ...dados } = doador
+      return novo ? mutate("/doadores", "POST", doador) : mutate(`/doadores/${documento}`, "PUT", dados)
+    },
+    removerDoador: (documento: string) => mutate(`/doadores/${documento}`, "DELETE"),
+    salvarVacina: (vacina: Omit<Vacina, "id"> & { id?: number }) => {
+      const { id, ...dados } = vacina
+      return id === undefined ? mutate("/vacinas", "POST", dados) : mutate(`/vacinas/${id}`, "PUT", dados)
+    },
+    removerVacina: (id: number) => mutate(`/vacinas/${id}`, "DELETE"),
   }
 }

@@ -3,7 +3,6 @@
 -- Parâmetros (na ordem enviada pelo backend):
 --   $1: cnpj (text)
 -- Retorno: exatamente 1 linha completa (cnpj, nome, telefone, capacidade, logradouro, cep, uf, cidade). rowCount = 1; devolver a linha removida.
--- Escreva o SQL abaixo; preserve os parâmetros $1, $2, ... quando houver.
 DELETE FROM abrigo
  WHERE cnpj = $1
 RETURNING *;
