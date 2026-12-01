@@ -26,9 +26,11 @@ O schema também explicita UNIQUE(CRMV), UNIQUE(nome da vacina), índice único 
 
 ## Fontes editáveis e reprodução
 
-- `petmatch.drawio`: abrir no diagrams.net; páginas com MER, modelo relacional e persistência, com textos e formas editáveis.
+- `petmatch-academico.drawio`: abrir no diagrams.net; páginas com MER, modelo relacional e persistência, com textos e formas editáveis.
 - `mer.mmd`: representação textual de entidades e cardinalidades, editável em Mermaid.
 - `*.svg`: exports vetoriais; `*.pdf`: exports individuais.
 - `../gerar_entrega.py`: reconstrói todos os artefatos lendo `backend/database/schema.sql`.
 
-O modelo relacional foi dividido em quatro painéis para manter as letras legíveis. As referências de FK em cada tabela e o MER identificam as conexões. O PDF de entrega contém somente a versão alinhada ao SQL, evitando apresentar diagramas contraditórios como equivalentes.
+O modelo relacional foi dividido em três painéis para manter as letras legíveis. As referências de FK em cada tabela e o MER identificam as conexões. O PDF de entrega contém somente a versão alinhada ao SQL, evitando apresentar diagramas contraditórios como equivalentes.
+
+Reformatação: PDF A4 em retrato, com cabeçalho da UnB extraído da primeira entrega, fonte Times, títulos em negrito e páginas numeradas ao centro. Os arquivos com sufixo `academico` correspondem à versão atual; os demais exports são da composição anterior.

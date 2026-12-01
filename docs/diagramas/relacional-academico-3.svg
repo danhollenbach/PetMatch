@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="451.27599999999995" height="600" preserveAspectRatio="xMinYMin meet" viewBox="0 0 451 600" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="451.27599999999995" height="600"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-600)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="495.0" width="217" height="97.0" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="0" y="568" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="69.325" y="576.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1153) scale(1,-1)">FEIRA_ADOCAO</text>
+			<text x="6" y="554.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1108) scale(1,-1)">Id: SERIAL [PK NN]</text>
+			<text x="6" y="542.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1085) scale(1,-1)">CNPJ_abrigo: CHAR(14) [NN]</text>
+			<text x="6" y="531.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1062) scale(1,-1)">FK &gt; ABRIGO.CNPJ / CASCADE</text>
+			<text x="6" y="519.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1039) scale(1,-1)">Nome: VARCHAR(120) [NN]</text>
+			<text x="6" y="508.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1016) scale(1,-1)">Logradouro: VARCHAR(150) [NN]</text>
+			<text x="6" y="496.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,993) scale(1,-1)">Data: DATE [NN]</text>
+			<rect x="234" y="506.5" width="217" height="85.5" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="234" y="568" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="329.165" y="576.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1153) scale(1,-1)">ATUA</text>
+			<text x="240" y="554.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1108) scale(1,-1)">CNPJ_abrigo: CHAR(14) [PK NN]</text>
+			<text x="240" y="542.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1085) scale(1,-1)">FK &gt; ABRIGO.CNPJ / CASCADE</text>
+			<text x="240" y="531.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1062) scale(1,-1)">CPF_voluntario: CHAR(11) [PK NN]</text>
+			<text x="240" y="519.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1039) scale(1,-1)">FK &gt; VOLUNTARIO.CPF / CASCADE</text>
+			<text x="240" y="508.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1016) scale(1,-1)">Funcao: VARCHAR(30) [NN]</text>
+			<rect x="0" y="320.0" width="217" height="74.0" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="0" y="370" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="86.275" y="378.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,757) scale(1,-1)">VINCULO</text>
+			<text x="6" y="356.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,712) scale(1,-1)">CPF_veterinario: CHAR(11) [PK NN]</text>
+			<text x="6" y="344.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,689) scale(1,-1)">FK &gt; VETERINARIO.CPF / CASCADE</text>
+			<text x="6" y="333.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,666) scale(1,-1)">CNPJ_abrigo: CHAR(14) [PK NN]</text>
+			<text x="6" y="321.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,643) scale(1,-1)">FK &gt; ABRIGO.CNPJ / CASCADE</text>
+			<rect x="234" y="285.5" width="217" height="108.5" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="234" y="370" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="313.88" y="378.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,757) scale(1,-1)">APLICACAO</text>
+			<text x="240" y="356.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,712) scale(1,-1)">Id_prontuario: INT [PK NN]</text>
+			<text x="240" y="344.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,689) scale(1,-1)">FK &gt; PRONTUARIO.Id / CASCADE</text>
+			<text x="240" y="333.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,666) scale(1,-1)">Id_vacina: INT [PK NN]</text>
+			<text x="240" y="321.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,643) scale(1,-1)">FK &gt; VACINA.Id / RESTRICT</text>
+			<text x="240" y="310.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,620) scale(1,-1)">Dose: INT [PK NN]</text>
+			<text x="240" y="298.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,597) scale(1,-1)">Data_aplicacao: DATE [NN]</text>
+			<text x="240" y="287.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,574) scale(1,-1)">Lote: VARCHAR(30) [NN]</text>
+			<rect x="0" y="122.0" width="217" height="74.0" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="0" y="172" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="82.105" y="180.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,361) scale(1,-1)">PARTICIPA</text>
+			<text x="6" y="158.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,316) scale(1,-1)">CPF_voluntario: CHAR(11) [PK NN]</text>
+			<text x="6" y="146.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,293) scale(1,-1)">FK &gt; VOLUNTARIO.CPF / CASCADE</text>
+			<text x="6" y="135.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,270) scale(1,-1)">Id_feira_adocao: INT [PK NN]</text>
+			<text x="6" y="123.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,247) scale(1,-1)">FK &gt; FEIRA_ADOCAO.Id / CASCADE</text>
+		</g>
+	</g>
+</svg>

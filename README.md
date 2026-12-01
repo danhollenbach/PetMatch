@@ -340,7 +340,7 @@ Referências: [configuração do NestJS](https://docs.nestjs.com/application/con
 ## Entrega e apresentação final (01/12/2026, 14h)
 
 - [Roteiro de 10 minutos e correspondência com a especificação](docs/APRESENTACAO.md).
-- [PDF final](output/pdf/PetMatch-entrega-final.pdf), [diagramas editáveis](docs/diagramas/petmatch.drawio) e [revisão dos modelos do grupo](docs/diagramas/REVISAO.md).
+- [PDF final](output/pdf/PetMatch-entrega-final.pdf), [diagramas editáveis](docs/diagramas/petmatch-academico.drawio) e [revisão dos modelos do grupo](docs/diagramas/REVISAO.md).
 - [Resultados e limites da validação](docs/validacao/RESULTADOS.md).
 
 ### Atualizar o banco existente sem apagar dados
@@ -412,7 +412,7 @@ e compara o snapshot anterior/posterior. Essa função não pertence ao banco da
 
 ```bash
 python3 -m venv /tmp/petmatch-pdf-venv
-/tmp/petmatch-pdf-venv/bin/pip install reportlab
+/tmp/petmatch-pdf-venv/bin/pip install reportlab pypdf
 /tmp/petmatch-pdf-venv/bin/python docs/gerar_entrega.py
 ```
 

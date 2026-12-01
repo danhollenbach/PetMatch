@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="451.27599999999995" height="600" preserveAspectRatio="xMinYMin meet" viewBox="0 0 451 600" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="451.27599999999995" height="600"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-600)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="460.5" width="217" height="131.5" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="0" y="568" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="86.83" y="576.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1153) scale(1,-1)">DOACAO</text>
+			<text x="6" y="554.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1108) scale(1,-1)">Id: SERIAL [PK NN]</text>
+			<text x="6" y="542.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1085) scale(1,-1)">CNPJ_abrigo: CHAR(14) [NN]</text>
+			<text x="6" y="531.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1062) scale(1,-1)">FK &gt; ABRIGO.CNPJ / RESTRICT</text>
+			<text x="6" y="519.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1039) scale(1,-1)">Documento_doador: VARCHAR(14) [NULL]</text>
+			<text x="6" y="508.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1016) scale(1,-1)">FK &gt; DOADOR.Documento / SET NULL</text>
+			<text x="6" y="496.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,993) scale(1,-1)">Valor: NUMERIC(10,2) [NULL]</text>
+			<text x="6" y="485.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,970) scale(1,-1)">Descricao: VARCHAR(200) [NULL]</text>
+			<text x="6" y="473.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,947) scale(1,-1)">Data: DATE [NN]</text>
+			<text x="6" y="462.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,924) scale(1,-1)">Tipo: VARCHAR(10) [NN]</text>
+			<rect x="234" y="449.0" width="217" height="143.0" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="234" y="568" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="323.885" y="576.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1153) scale(1,-1)">ANIMAL</text>
+			<text x="240" y="554.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1108) scale(1,-1)">Id: SERIAL [PK NN]</text>
+			<text x="240" y="542.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1085) scale(1,-1)">CNPJ_abrigo: CHAR(14) [NN]</text>
+			<text x="240" y="531.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1062) scale(1,-1)">FK &gt; ABRIGO.CNPJ / RESTRICT</text>
+			<text x="240" y="519.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1039) scale(1,-1)">Sexo: CHAR(1) [NN]</text>
+			<text x="240" y="508.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,1016) scale(1,-1)">Nome: VARCHAR(60) [NN]</text>
+			<text x="240" y="496.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,993) scale(1,-1)">Data_nascimento: DATE [NULL]</text>
+			<text x="240" y="485.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,970) scale(1,-1)">Raca: VARCHAR(60) [NN]</text>
+			<text x="240" y="473.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,947) scale(1,-1)">Status: VARCHAR(15) [NN]</text>
+			<text x="240" y="462.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,924) scale(1,-1)">Castrado: BOOLEAN [NN]</text>
+			<text x="240" y="450.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,901) scale(1,-1)">Especie: VARCHAR(10) [NN]</text>
+			<rect x="0" y="297.0" width="217" height="97.0" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="0" y="370" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="73.215" y="378.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,757) scale(1,-1)">FOTO_ANIMAL</text>
+			<text x="6" y="356.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,712) scale(1,-1)">Id_animal: INT [PK NN]</text>
+			<text x="6" y="344.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,689) scale(1,-1)">FK &gt; ANIMAL.Id / CASCADE</text>
+			<text x="6" y="333.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,666) scale(1,-1)">Dados: BYTEA [NN]</text>
+			<text x="6" y="321.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,643) scale(1,-1)">Mime: VARCHAR(10) [NN]</text>
+			<text x="6" y="310.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,620) scale(1,-1)">Nome: VARCHAR(120) [NN]</text>
+			<text x="6" y="298.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,597) scale(1,-1)">Atualizada_em: TIMESTAMPTZ [NN]</text>
+			<rect x="234" y="285.5" width="217" height="108.5" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="234" y="370" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="309.165" y="378.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,757) scale(1,-1)">PRONTUARIO</text>
+			<text x="240" y="356.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,712) scale(1,-1)">Id: SERIAL [PK NN]</text>
+			<text x="240" y="344.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,689) scale(1,-1)">Id_animal: INT [UQ NN]</text>
+			<text x="240" y="333.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,666) scale(1,-1)">FK &gt; ANIMAL.Id / CASCADE</text>
+			<text x="240" y="321.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,643) scale(1,-1)">Data_abertura: DATE [NN]</text>
+			<text x="240" y="310.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,620) scale(1,-1)">Alergias: VARCHAR(200) [NULL]</text>
+			<text x="240" y="298.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,597) scale(1,-1)">Observacoes: TEXT [NULL]</text>
+			<text x="240" y="287.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,574) scale(1,-1)">Peso: NUMERIC(5,2) [NULL]</text>
+			<rect x="0" y="53.0" width="217" height="143.0" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="0" y="172" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="72.11" y="180.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,361) scale(1,-1)">ATENDIMENTO</text>
+			<text x="6" y="158.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,316) scale(1,-1)">Id: SERIAL [PK NN]</text>
+			<text x="6" y="146.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,293) scale(1,-1)">CPF_veterinario: CHAR(11) [NN]</text>
+			<text x="6" y="135.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,270) scale(1,-1)">FK &gt; VETERINARIO.CPF / RESTRICT</text>
+			<text x="6" y="123.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,247) scale(1,-1)">Id_prontuario: INT [NN]</text>
+			<text x="6" y="112.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,224) scale(1,-1)">FK &gt; PRONTUARIO.Id / CASCADE</text>
+			<text x="6" y="100.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,201) scale(1,-1)">Data: DATE [NN]</text>
+			<text x="6" y="89.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,178) scale(1,-1)">Diagnostico: TEXT [NN]</text>
+			<text x="6" y="77.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,155) scale(1,-1)">Tratamento: TEXT [NULL]</text>
+			<text x="6" y="66.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,132) scale(1,-1)">Tipo: VARCHAR(15) [NN]</text>
+			<text x="6" y="54.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,109) scale(1,-1)">Peso: NUMERIC(5,2) [NULL]</text>
+			<rect x="234" y="76.0" width="217" height="120.0" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<rect x="234" y="172" width="217" height="24" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(100%,100%,60%); fill-rule: evenodd;"/>
+			<text x="298.88" y="180.5" style="font-family: Helvetica; font-size: 10px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,361) scale(1,-1)">PEDIDO_ADOCAO</text>
+			<text x="240" y="158.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,316) scale(1,-1)">Id: SERIAL [PK NN]</text>
+			<text x="240" y="146.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,293) scale(1,-1)">Id_animal: INT [NN]</text>
+			<text x="240" y="135.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,270) scale(1,-1)">FK &gt; ANIMAL.Id / CASCADE</text>
+			<text x="240" y="123.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,247) scale(1,-1)">CPF_adotante: CHAR(11) [NN]</text>
+			<text x="240" y="112.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,224) scale(1,-1)">FK &gt; ADOTANTE.CPF / RESTRICT</text>
+			<text x="240" y="100.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,201) scale(1,-1)">Status: VARCHAR(10) [NN]</text>
+			<text x="240" y="89.0" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,178) scale(1,-1)">Data_pedido: DATE [NN]</text>
+			<text x="240" y="77.5" style="font-family: Helvetica; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,155) scale(1,-1)">Data_decisao: DATE [NULL]</text>
+		</g>
+	</g>
+</svg>

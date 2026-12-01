@@ -59,7 +59,7 @@ Os registros do ensaio pertencem apenas ao projeto `petmatch-validacao`. A sess�
 
 ## Documentação e entrega
 
-- PDF único com GitHub no início, integrantes, introdução, MER, modelo relacional, persistência e declaração de IA. Todas as dez páginas foram renderizadas e inspecionadas; diagramas são vetoriais.
+- PDF único com GitHub no início, integrantes, introdução, MER, modelo relacional, persistência e declaração de IA. A versão reformulada tem seis páginas A4 em retrato, no padrão da primeira entrega, renderizadas e inspecionadas; diagramas são vetoriais.
 - Fonte editável `.drawio`, MER em Mermaid, exports SVG/PDF e gerador do documento estão versionados. Divergências dos modelos enviados foram registradas em `docs/diagramas/REVISAO.md`.
 - Roteiro de dez minutos para **01/12/2026 às 14h**, com falas para os três integrantes e uma matriz requisito → implementação → evidência.
 - Tempo do roteiro é estimado: o ensaio humano, a confirmação da aprovação do tema e a submissão no Aprender3 não foram realizados. Não há link da atividade nem comprovante disponível nesta sessão.

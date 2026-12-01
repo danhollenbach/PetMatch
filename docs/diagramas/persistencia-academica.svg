@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="451.27599999999995" height="410" preserveAspectRatio="xMinYMin meet" viewBox="0 0 451 410" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="451.27599999999995" height="410"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-410)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="55" y="365" width="341.27599999999995" height="35" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(94%,94%,94%); fill-rule: evenodd;"/>
+			<text x="177.61849999999998" y="379.35" style="font-family: Helvetica; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,758) scale(1,-1)">Interface gráfica - React</text>
+			<text x="171.20831249999998" y="370" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,740) scale(1,-1)">AnimalDialog / ações do frontend</text>
+			<path d="M 225.638,365 L 225.638,350 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<polygon points="225.638 350, 222.638 355, 228.638 355" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<rect x="55" y="315" width="341.27599999999995" height="35" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(94%,94%,94%); fill-rule: evenodd;"/>
+			<text x="187.63099999999997" y="329.35" style="font-family: Helvetica; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,658) scale(1,-1)">Controller - NestJS</text>
+			<text x="195.30596874999998" y="320" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,640) scale(1,-1)">POST /api/animais</text>
+			<path d="M 225.638,315 L 225.638,300 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<polygon points="225.638 300, 222.638 305, 228.638 305" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<rect x="55" y="265" width="341.27599999999995" height="35" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(94%,94%,94%); fill-rule: evenodd;"/>
+			<text x="187.12249999999997" y="279.35" style="font-family: Helvetica; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,558) scale(1,-1)">Serviço de domínio</text>
+			<text x="156.12628124999998" y="270" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,540) scale(1,-1)">Validação da entrada e seleção da operação</text>
+			<path d="M 225.638,265 L 225.638,250 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<polygon points="225.638 250, 222.638 255, 228.638 255" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<rect x="55" y="215" width="341.27599999999995" height="35" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(94%,94%,94%); fill-rule: evenodd;"/>
+			<text x="190.1195" y="229.35" style="font-family: Helvetica; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,458) scale(1,-1)">Regra de negócio</text>
+			<text x="206.53253124999998" y="220" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,440) scale(1,-1)">saveAnimal</text>
+			<path d="M 225.638,215 L 225.638,200 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<polygon points="225.638 200, 222.638 205, 228.638 205" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<rect x="55" y="165" width="341.27599999999995" height="35" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(94%,94%,94%); fill-rule: evenodd;"/>
+			<text x="177.11899999999997" y="179.35" style="font-family: Helvetica; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,358) scale(1,-1)">Camada de persistência</text>
+			<text x="146.76299999999998" y="170" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,340) scale(1,-1)">DomainRepository / UnitOfWork / QueryRunner</text>
+			<path d="M 225.638,165 L 225.638,150 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<polygon points="225.638 150, 222.638 155, 228.638 155" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<rect x="55" y="115" width="341.27599999999995" height="35" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(94%,94%,94%); fill-rule: evenodd;"/>
+			<text x="180.61549999999997" y="129.35" style="font-family: Helvetica; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,258) scale(1,-1)">Conexão com o banco</text>
+			<text x="146.78057812499998" y="120" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,240) scale(1,-1)">DatabaseService / driver pg / SQL parametrizado</text>
+			<path d="M 225.638,115 L 225.638,100 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<polygon points="225.638 100, 222.638 105, 228.638 105" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<rect x="55" y="65" width="341.27599999999995" height="35" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(94%,94%,94%); fill-rule: evenodd;"/>
+			<text x="201.12649999999996" y="79.35" style="font-family: Helvetica; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,158) scale(1,-1)">PostgreSQL</text>
+			<text x="147.09307812499998" y="70" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,140) scale(1,-1)">INSERT ANIMAL / trigger cria PRONTUARIO</text>
+			<path d="M 225.638,65 L 225.638,50 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<polygon points="225.638 50, 222.638 55, 228.638 55" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+			<rect x="55" y="15" width="341.27599999999995" height="35" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 0.6; fill: rgb(94%,94%,94%); fill-rule: evenodd;"/>
+			<text x="154.1015" y="29.35" style="font-family: Helvetica; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,58) scale(1,-1)">Resposta e atualização da interface</text>
+			<text x="153.99346874999998" y="20" style="font-family: Times-Roman; font-size: 8px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,40) scale(1,-1)">COMMIT e Id retornado / recarga dos dados</text>
+		</g>
+	</g>
+</svg>

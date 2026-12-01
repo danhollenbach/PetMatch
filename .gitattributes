@@ -1,0 +1,2 @@
+# PDFs contêm fontes e imagens; não normalizar bytes nem tratar como texto.
+*.pdf binary

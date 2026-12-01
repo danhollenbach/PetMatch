@@ -1,43 +1,56 @@
 #!/usr/bin/env python3
-"""Gera PDF e diagramas SVG editáveis a partir do schema canônico.
-Dependência: reportlab. Executar da raiz: python3 docs/gerar_entrega.py.
+"""Gera a entrega final no padrão acadêmico da primeira entrega.
+Dependências: reportlab e pypdf. Executar: python3 docs/gerar_entrega.py.
 """
 from pathlib import Path
 import re
 from xml.etree.ElementTree import Element, SubElement, ElementTree
 from reportlab.pdfgen.canvas import Canvas
-from reportlab.lib.colors import HexColor, white
+from reportlab.lib.colors import HexColor, white, black
 from reportlab.graphics.shapes import Drawing, Rect, Line, String, Polygon
 from reportlab.graphics import renderPDF, renderSVG
 from reportlab.platypus import Paragraph
 from reportlab.lib.styles import ParagraphStyle
+from pypdf import PdfReader
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+
+# Usa a mesma família da primeira entrega quando disponível no sistema.
+for regular,bold in [
+ ('/System/Library/Fonts/Supplemental/Times New Roman.ttf', '/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf'),
+ ('/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf', '/usr/share/fonts/truetype/liberation2/LiberationSerif-Bold.ttf'),
+]:
+ if Path(regular).exists() and Path(bold).exists():
+  pdfmetrics.registerFont(TTFont('Times-Roman',regular))
+  pdfmetrics.registerFont(TTFont('Times-Bold',bold))
+  pdfmetrics.registerFontFamily('Times-Roman',normal='Times-Roman',bold='Times-Bold',italic='Times-Roman',boldItalic='Times-Bold')
+  break
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'output/pdf'; OUT.mkdir(parents=True,exist_ok=True)
 DIAG=ROOT/'docs/diagramas'; DIAG.mkdir(exist_ok=True)
 SQL=(ROOT/'backend/database/schema.sql').read_text()
 blocks=re.findall(r'CREATE TABLE (\w+) \(([\s\S]*?)\n\);',SQL)
-blue=HexColor('#143d50'); teal=HexColor('#167d8d'); grey=HexColor('#e8eff1'); ink=HexColor('#233746')
-W,H=842,595
+W,H=595.276,841.89
+WIDTH=W-144
 pdf=Canvas(str(OUT/'PetMatch-entrega-final.pdf'),pagesize=(W,H))
-pdf.setTitle('PetMatch - Projeto Final de Banco de Dados')
+pdf.setTitle('Projeto Final de Banco de Dados - Entrega final')
 pdf.setAuthor('Caio Cordeiro de Sousa; Daniel Florencio Hollenbach; Rafael Dias Ghiorzi')
 page_no=0
 mxfile=Element('mxfile',host='app.diagrams.net')
-body=ParagraphStyle('body',fontName='Helvetica',fontSize=12,leading=18,textColor=ink)
-small=ParagraphStyle('small',parent=body,fontSize=10,leading=14)
-def page(title,sub=''):
+body=ParagraphStyle('body',fontName='Times-Roman',fontSize=11,leading=14,textColor=black)
+small=ParagraphStyle('small',parent=body,fontSize=10,leading=13)
+def page(title=None):
  global page_no
  if page_no: pdf.showPage()
  page_no+=1
- pdf.setFillColor(blue);pdf.rect(0,H-83,W,83,fill=1,stroke=0)
- pdf.setFillColor(white);pdf.setFont('Helvetica-Bold',22);pdf.drawString(38,H-40,title)
- pdf.setFont('Helvetica',10);pdf.drawString(38,H-61,sub)
- pdf.setFillColor(ink);pdf.setFont('Helvetica',9);pdf.drawString(38,24,'PetMatch | Banco de Dados - UnB | Entrega final | 30/11/2026')
- pdf.drawRightString(W-38,24,str(page_no))
-def text(txt,y,size='body',x=38,width=766):
- p=Paragraph(txt,body if size=='body' else small);_,h=p.wrap(width,600);p.drawOn(pdf,x,y-h);return y-h-12
-def export(d,name,x=38,y=65):
+ pdf.setFillColor(black);pdf.setFont('Times-Roman',11);pdf.drawCentredString(W/2,38,str(page_no))
+ if title: heading(title,752)
+def heading(title,y):
+ pdf.setFillColor(black);pdf.setFont('Times-Bold',12);pdf.drawString(72,y,title)
+def text(txt,y,size='body',x=72,width=WIDTH):
+ p=Paragraph(txt,body if size=='body' else small);_,h=p.wrap(width,700);p.drawOn(pdf,x,y-h);return y-h-12
+def export(d,name,x=72,y=70):
  renderSVG.drawToFile(d,str(DIAG/f'{name}.svg'))
  renderPDF.drawToFile(d,str(DIAG/f'{name}.pdf'))
  renderPDF.draw(d,pdf,x,y)
@@ -65,57 +78,41 @@ def export(d,name,x=38,y=65):
   else:continue
   cell=SubElement(root,'mxCell',id=str(i),parent='1',vertex='1',value=value,style=style)
   SubElement(cell,'mxGeometry',x=str(props[0]),y=str(props[1]),width=str(props[2]),height=str(props[3]),**{'as':'geometry'})
-def box(d,x,y,w,h,label):
- d.add(Rect(x,y,w,h,rx=6,fillColor=grey,strokeColor=teal))
- d.add(String(x+w/2,y+h/2-4,label,fontName='Helvetica-Bold',fontSize=11,textAnchor='middle',fillColor=blue))
 
-page('PetMatch','Projeto final de Banco de Dados | Universidade de Brasília')
-y=text('<b>Repositório:</b> <link href="https://github.com/danhollenbach/PetMatch" color="#167d8d">https://github.com/danhollenbach/PetMatch</link>',480)
-y=text('Caio Cordeiro de Sousa - matrícula 232001362<br/>Daniel Florencio Hollenbach - matrícula 241020859<br/>Rafael Dias Ghiorzi - matrícula 232006144',y)
-y=text('<b>Introdução</b>',y-8)
-y=text('Abrigos de animais geralmente funcionam de forma isolada, cada um responsável por seus registros de animais, atendimentos veterinários e adotantes. Isso dificulta a busca de quem quer adotar e a visibilidade dos animais acolhidos. O PetMatch integra diferentes abrigos em uma base única, com catálogo de animais, cadastro de adotantes, histórico clínico, vacinação, pedidos de adoção, doações, equipes e feiras.',y)
-y=text('O sistema usa PostgreSQL 17, API NestJS com o driver pg e interface React. O modelo contém 12 entidades principais, quatro tabelas associativas e FOTO_ANIMAL, que armazena a imagem em BYTEA. A camada de persistência usa SQL parametrizado, sem ORM, com transações para operações que envolvem várias tabelas.',y)
-text('O repositório reúne os scripts de criação, triggers, views, procedures e carga, além do código e das instruções de reprodução. Os diagramas seguintes foram reconstruídos a partir do schema implementado; os arquivos editáveis e o gerador acompanham a entrega.',y,'small')
+def box(d,x,y,w,h,label,fill=HexColor('#a5d6f5'),font=9):
+ d.add(Rect(x,y,w,h,fillColor=fill,strokeColor=black,strokeWidth=.6))
+ d.add(String(x+w/2,y+h/2-font*.35,label,fontName='Helvetica',fontSize=font,textAnchor='middle',fillColor=black))
 
-# MER em painéis de relacionamentos, sem sobreposição de linhas. Os números
-# junto das entidades representam quantas delas se relacionam com uma da outra.
-relations=[
-('ABRIGO','acolhe','ANIMAL','1','0..N'),
-('ANIMAL','possui','PRONTUARIO','1','1'),
-('ANIMAL','ilustra','FOTO_ANIMAL','1','0..1'),
-('ANIMAL','recebe','PEDIDO_ADOCAO','1','0..N'),
-('ADOTANTE','solicita','PEDIDO_ADOCAO','1','0..N'),
-('PRONTUARIO','registra','ATENDIMENTO','1','0..N'),
-('VETERINARIO','realiza','ATENDIMENTO','1','0..N'),
-('PRONTUARIO','registra','APLICACAO','1','0..N'),
-('VACINA','identifica','APLICACAO','1','0..N'),
-('ABRIGO','recebe','DOACAO','1','0..N'),
-('DOADOR','oferece','DOACAO','0..1','0..N'),
-('ABRIGO','organiza','FEIRA_ADOCAO','1','0..N'),
-('ABRIGO','compõe','ATUA','1','0..N'),
-('VOLUNTARIO','integra','ATUA','1','0..N'),
-('ABRIGO','mantém','VINCULO','1','0..N'),
-('VETERINARIO','integra','VINCULO','1','0..N'),
-('VOLUNTARIO','integra','PARTICIPA','1','0..N'),
-('FEIRA_ADOCAO','reúne','PARTICIPA','1','0..N'),
-]
-mer=['erDiagram']
-for idx,start in enumerate(range(0,len(relations),9),1):
- page(f'Modelo Entidade Relacionamento - {idx}/2','Notação de cardinalidades; entidades repetidas representam o mesmo conjunto.')
- d=Drawing(766,425)
- for row,(parent,verb,child,left,right) in enumerate(relations[start:start+9]):
-  y=385-row*44
-  box(d,0,y,210,32,parent);box(d,556,y,210,32,child)
-  d.add(Line(210,y+16,310,y+16,strokeColor=teal));d.add(Line(456,y+16,556,y+16,strokeColor=teal))
-  d.add(Polygon([310,y+16,383,y+34,456,y+16,383,y-2],fillColor=white,strokeColor=teal))
-  d.add(String(383,y+12,verb,fontName='Helvetica',fontSize=10,textAnchor='middle'))
-  d.add(String(240,y+23,left,fontSize=10));d.add(String(510,y+23,right,fontSize=10))
-  l='|o' if left=='0..1' else '||';r='||' if right=='1' else ('o|' if right=='0..1' else 'o{')
-  mer.append(f'    {parent} {l}--{r} {child} : "{verb}"')
- export(d,f'mer-{idx}',y=65)
-(DIAG/'mer.mmd').write_text('\n'.join(mer)+'\n')
+# Cabeçalho original fornecido pelo grupo, sem redesenhar a identidade da UnB.
+logo=DIAG/'cabecalho-unb.png'
+reference=PdfReader(ROOT/'docs/Projeto Final - Banco de Dados.pdf')
+reference.pages[0].images[0].image.save(logo)
+page()
+pdf.drawImage(str(logo),72,770,width=340,height=340*159/1566,mask='auto')
+heading('Alunos:',739)
+text('Caio Cordeiro de Sousa, matrícula 232001362<br/>Daniel Florencio Hollenbach, matrícula 241020859<br/>Rafael Dias Ghiorzi, matrícula 232006144',727,x=108,width=WIDTH-36)
+pdf.setFont('Times-Bold',13);pdf.drawCentredString(W/2,660,'Projeto Final de Banco de Dados')
+pdf.setFont('Times-Roman',11);pdf.drawCentredString(W/2,643,'Entrega final do projeto.')
+text('<b>GitHub:</b> <link href="https://github.com/danhollenbach/PetMatch" color="blue">https://github.com/danhollenbach/PetMatch</link>',621)
+heading('Introdução:',587)
+text('Abrigos de animais geralmente funcionam de forma isolada, cada um responsável por seus próprios registros de animais, atendimentos veterinários, funcionários e adotantes. Isso dificulta a busca de quem quer adotar e a visibilidade dos animais acolhidos. Este projeto propõe um banco de dados que integra vários abrigos e seus dados em uma base única. Ele reúne um catálogo comum de animais, cadastro único de adotantes e histórico clínico de cada animal, com atendimentos e vacinas. O sistema controla o fluxo dos pedidos de adoção e registra os veterinários e voluntários de cada abrigo, as feiras de adoção organizadas e as doações recebidas. Assim, tanto a gestão dos abrigos quanto o encontro entre animais e adotantes ficam mais simples!',568)
+heading('Modelo Entidade Relacionamento:',415)
+relations=[('ABRIGO', 'acolhe', 'ANIMAL', '1', '0..N'), ('ANIMAL', 'possui', 'PRONTUARIO', '1', '1'), ('ANIMAL', 'ilustra', 'FOTO_ANIMAL', '1', '0..1'), ('ANIMAL', 'recebe', 'PEDIDO_ADOCAO', '1', '0..N'), ('ADOTANTE', 'solicita', 'PEDIDO_ADOCAO', '1', '0..N'), ('PRONTUARIO', 'registra', 'ATENDIMENTO', '1', '0..N'), ('VETERINARIO', 'realiza', 'ATENDIMENTO', '1', '0..N'), ('PRONTUARIO', 'registra', 'APLICACAO', '1', '0..N'), ('VACINA', 'identifica', 'APLICACAO', '1', '0..N'), ('ABRIGO', 'recebe', 'DOACAO', '1', '0..N'), ('DOADOR', 'oferece', 'DOACAO', '0..1', '0..N'), ('ABRIGO', 'organiza', 'FEIRA_ADOCAO', '1', '0..N'), ('ABRIGO', 'compõe', 'ATUA', '1', '0..N'), ('VOLUNTARIO', 'integra', 'ATUA', '1', '0..N'), ('ABRIGO', 'mantém', 'VINCULO', '1', '0..N'), ('VETERINARIO', 'integra', 'VINCULO', '1', '0..N'), ('VOLUNTARIO', 'integra', 'PARTICIPA', '1', '0..N'), ('FEIRA_ADOCAO', 'reúne', 'PARTICIPA', '1', '0..N')]
+d=Drawing(WIDTH,330)
+for row,(parent,verb,child,left,right) in enumerate(relations):
+ y=312-row*18
+ box(d,0,y,132,15,parent,font=8)
+ box(d,WIDTH-132,y,132,15,child,font=8)
+ mid=WIDTH/2
+ d.add(Line(132,y+7.5,mid-36,y+7.5,strokeColor=black,strokeWidth=.5))
+ d.add(Line(mid+36,y+7.5,WIDTH-132,y+7.5,strokeColor=black,strokeWidth=.5))
+ d.add(Polygon([mid-36,y+7.5,mid,y+15,mid+36,y+7.5,mid,y],fillColor=HexColor('#ffff99'),strokeColor=black,strokeWidth=.5))
+ d.add(String(mid,y+5,verb,fontName='Times-Roman',fontSize=7.5,textAnchor='middle'))
+ d.add(String(153,y+9,left,fontName='Times-Roman',fontSize=7))
+ d.add(String(WIDTH-167,y+9,right,fontName='Times-Roman',fontSize=7))
+export(d,'mer-academico',y=66)
 
-# Modelo relacional: colunas, tipos, nulabilidade, PK, UNIQUE e FKs reais.
+# Colunas, tipos, nulabilidade, PK e FK obtidos do schema executável.
 tables=[]
 for name,raw in blocks:
  lines=[];composite=re.search(r'PRIMARY KEY \(([^)]+)\)',raw)
@@ -123,62 +120,58 @@ for name,raw in blocks:
  for line in raw.splitlines():
   line=line.split('--')[0].strip().rstrip(',')
   m=re.match(r'(\w+)\s+(VARCHAR\(\d+\)|CHAR\(\d+\)|NUMERIC\(\d+,\d+\)|SERIAL|INT|DATE|BOOLEAN|TEXT|BYTEA|TIMESTAMPTZ)(.*)',line)
-  if not m:continue
+  if not m: continue
   col,typ,rest=m.groups();pk='PRIMARY KEY' in rest or col in pks
   flags=('PK ' if pk else '')+('UQ ' if 'UNIQUE' in rest else '')+('NN' if pk or 'NOT NULL' in rest else 'NULL')
-  lines.append(f'{col} : {typ} [{flags}]')
+  lines.append(f'{col}: {typ} [{flags}]')
   ref=re.search(r'REFERENCES (\w+) \((\w+)\) ON DELETE (RESTRICT|CASCADE|SET NULL)',rest)
-  if ref:lines.append(f'  FK > {ref[1]}.{ref[2]} / {ref[3]}')
+  if ref: lines.append(f'FK > {ref[1]}.{ref[2]} / {ref[3]}')
  tables.append((name,lines))
-# Quatro páginas: as últimas tabelas associativas são menores.
-groups=[tables[:4],tables[4:8],tables[8:12],tables[12:]]
-for i,group in enumerate(groups,1):
- page(f'Modelo relacional - {i}/4','PK: chave primária | UQ: única | NN: obrigatória | NULL: opcional | SERIAL: geração automática')
- d=Drawing(766,425)
+for i,group in enumerate([tables[:6],tables[6:12],tables[12:]],1):
+ page('Modelo Relacional:' if i==1 else 'Modelo Relacional (continuação):')
+ text('PK: chave primária; FK: chave estrangeira; UQ: único; NN: obrigatório; NULL: opcional. SERIAL indica geração automática pelo PostgreSQL.',735,'small')
+ d=Drawing(WIDTH,600)
  for j,(name,lines) in enumerate(group):
-  col=j%2;row=j//2;x=col*390
-  h=34+len(lines)*12
-  top=415-row*(140 if len(group)==5 else 215)
-  y=top-h
-  d.add(Rect(x,y,376,h,rx=5,fillColor=white,strokeColor=teal))
-  d.add(Rect(x,top-27,376,27,fillColor=grey,strokeColor=teal))
-  d.add(String(x+10,top-18,name,fontName='Helvetica-Bold',fontSize=12,fillColor=blue))
-  for k,line in enumerate(lines):d.add(String(x+10,top-42-k*12,line,fontName='Helvetica',fontSize=9,fillColor=ink))
- export(d,f'modelo-relacional-{i}',y=65)
+  x=(j%2)*234;top=592-(j//2)*198;h=28+len(lines)*11.5
+  d.add(Rect(x,top-h,217,h,fillColor=white,strokeColor=black,strokeWidth=.6))
+  box(d,x,top-24,217,24,name,fill=HexColor('#ffff99'),font=10)
+  for k,line in enumerate(lines):
+   d.add(String(x+6,top-38-k*11.5,line,fontName='Helvetica',fontSize=8,fillColor=black))
+ export(d,f'relacional-academico-{i}',y=80)
 
-page('Integridade e decisões do modelo','As restrições completas estão em backend/database/schema.sql; regras automáticas em triggers.sql.')
-y=480
-for title,txt in [
-('Identificadores e tipos','CPF/CNPJ/CEP são texto, preservando zeros à esquerda. Peso usa NUMERIC(5,2); valor monetário, NUMERIC(10,2). Datas clínicas usam DATE; atualização da foto usa TIMESTAMPTZ. Sexo, espécie, status e tipos têm CHECKs nomeados ck_*.'),
-('Relacionamentos e exclusões','Animal tem prontuário obrigatório 1:1, criado por trigger. Sua foto é opcional 1:1. CASCADE remove dependências de animais, vínculos e feiras; SET NULL anonimiza doações quando o doador é excluído; RESTRICT preserva referências a abrigos, veterinários, adotantes e vacinas. A API também impede excluir animais com histórico.'),
-('Unicidade e índices','Todas as FKs têm suporte de índice, próprio ou por prefixo de PK/UNIQUE. ux_adotante_email usa lower(email). ux_pedido_aprovado_por_animal permite só uma aprovação por animal; ux_pedido_pendente_por_adotante impede repetir pedido pendente do mesmo adotante para o mesmo animal.'),
-('Regras automáticas','A aprovação adota o animal, preenche a decisão e reprova os outros pedidos pendentes. A capacidade considera animais não adotados. O peso é a última medição não nula, ordenada por data e Id, inclusive após correção ou exclusão. Fotos aceitam JPEG/PNG, de 1 byte a 5 MiB.'),
-('Associações e regras do serviço','ATUA e VINCULO ligam pessoas aos abrigos. PARTICIPA liga voluntários às feiras; a API exige vínculo com o abrigo organizador. APLICACAO tem chave (prontuário, vacina, dose); a API exige espécie compatível. Regras do serviço complementam as restrições do banco.'),
-]:y=text(f'<b>{title}.</b> {txt}',y,'small')
-
-page('Persistência: cadastro de ANIMAL','POST /api/animais | Uma transação para animal e prontuário; nenhum SQL embutido em TypeScript.')
-d=Drawing(766,290)
-steps=[('Tela React','AnimalDialog + actions'),('Controller','DomainController.create'),('Serviço','DomainService + validação'),('Negócio','saveAnimal'),('Transação','DomainRepository / UnitOfWork'),('Execução','QueryRunner / DatabaseService'),('PostgreSQL','INSERT ANIMAL + trigger'),('Retorno','Prontuário + COMMIT + snapshot')]
+page('Camada de persistência:')
+y=text('O cadastro de ANIMAL ilustra o caminho entre a interface gráfica e o PostgreSQL. A operação também cria o prontuário médico, garantindo o relacionamento obrigatório 1:1 dentro da mesma transação.',731)
+d=Drawing(WIDTH,410)
+steps=[('Interface gráfica - React','AnimalDialog / ações do frontend'),('Controller - NestJS','POST /api/animais'),('Serviço de domínio','Validação da entrada e seleção da operação'),('Regra de negócio','saveAnimal'),('Camada de persistência','DomainRepository / UnitOfWork / QueryRunner'),('Conexão com o banco','DatabaseService / driver pg / SQL parametrizado'),('PostgreSQL','INSERT ANIMAL / trigger cria PRONTUARIO'),('Resposta e atualização da interface','COMMIT e Id retornado / recarga dos dados')]
 for i,(label,detail) in enumerate(steps):
- row=i//4;col=i%4 if row==0 else 3-i%4;x=col*194;y=195-row*145
- box(d,x,y,180,65,label);d.add(String(x+90,y+13,detail,fontSize=8,textAnchor='middle',fillColor=ink))
- if i<3:d.add(Line(x+180,y+32,x+194,y+32,strokeColor=teal));d.add(Polygon([x+193,y+32,x+187,y+35,x+187,y+29],fillColor=teal))
- if i==3:d.add(Line(x+90,y,x+90,y-80,strokeColor=teal));d.add(Polygon([x+90,y-80,x+87,y-74,x+93,y-74],fillColor=teal))
- if 4<=i<7:d.add(Line(x,y+32,x-14,y+32,strokeColor=teal));d.add(Polygon([x-14,y+32,x-8,y+35,x-8,y+29],fillColor=teal))
-export(d,'persistencia-animal',y=180)
-y=text('O serviço valida a entrada antes de abrir a transação. QueryRunner executa BEGIN, advisory lock e o snapshot das 16 tabelas no mesmo cliente. saveAnimal insere o animal; o trigger cria o prontuário, que é relido e atualizado. As gravações exigem exatamente uma linha de retorno.',165,'small')
-text('Sucesso confirma a transação e devolve o Id; o frontend recarrega os dados. Falha executa ROLLBACK e devolve erro HTTP sem persistência parcial. SQLs parametrizados ficam em backend/src/api/sql/. Fotos seguem o mesmo fluxo, em rotas próprias; seus bytes não entram no snapshot.',y,'small')
+ y=365-i*50;x=55;w=WIDTH-110
+ box(d,x,y,w,35,label,fill=HexColor('#f1f1f1'),font=9)
+ d.add(String(WIDTH/2,y+5,detail,fontName='Times-Roman',fontSize=8,textAnchor='middle'))
+ if i<7:
+  d.add(Line(WIDTH/2,y,WIDTH/2,y-15,strokeColor=black,strokeWidth=.6))
+  d.add(Polygon([WIDTH/2,y-15,WIDTH/2-3,y-10,WIDTH/2+3,y-10],fillColor=black))
+export(d,'persistencia-academica',y=232)
+y=text('O serviço abre uma transação com advisory lock e lê o snapshot das 16 tabelas. A função de negócio insere o animal, relê o prontuário criado pelo trigger e o atualiza. O sucesso confirma todas as gravações com COMMIT; uma falha executa ROLLBACK, sem deixar registros parciais.',218)
+text('As 78 consultas ficam em arquivos SQL separados, com parâmetros. Não há ORM. As fotos usam rotas próprias e são armazenadas em FOTO_ANIMAL.Dados, do tipo BYTEA, com limite de 5 MiB para JPEG ou PNG.',y)
 
-page('Objetos SQL, reprodução e uso de IA','Fontes executáveis e modelos editáveis acompanham o repositório.')
-y=480
-for txt in [
-'<b>Views:</b> vw_animais_disponiveis alimenta o catálogo; vw_resumo_abrigo reúne ocupação, vagas, arrecadação e próxima feira; vw_pedidos_detalhados apresenta os pedidos com animal, adotante e abrigo.',
-'<b>Carga de demonstração:</b> 10 abrigos, 30 animais, 30 prontuários, 15 pedidos, 12 atendimentos, 14 doações, 14 voluntários e 10 registros em cada uma das demais entidades principais. Todas as 12 entidades principais têm pelo menos 10 registros. Há oito fotos, dependências opcionais dos animais.',
-'<b>Procedures:</b> sp_solicitar_adocao cadastra/atualiza adotante e cria pedido; sp_decidir_pedido trava animal e pedido nessa ordem e decide. Triggers mantêm prontuário, decisão, adoção, capacidade e peso.',
-'<b>Reprodução:</b> seguir README.md. Em volume vazio, o Compose aplica schema.sql, triggers.sql, views.sql, procedures.sql, seed.sql e fotos.sql. As 78 consultas da API são versionadas. O SQL não é duplicado neste PDF para evitar divergência com a fonte executável.',
-'<b>Indicação de uso de IA:</b> o documento anterior registra correção pontual dos modelos e recriação/correção do script SQL. Nesta finalização, o Codex foi usado para revisar código e ambiente, diagnosticar e corrigir regras de peso e fuso horário, elaborar e executar verificações, reconstruir diagramas e gerar documentação e roteiro de apresentação. As imagens da carga são ilustrativas; este registro não atribui sua autoria a uma ferramenta sem evidência.',
-'<b>Limites e responsabilidade:</b> as evidências e pendências de validação são registradas em docs/validacao/RESULTADOS.md. O grupo deve conferir autoria, conteúdo e adequação acadêmica antes da submissão; a apresentação foi confirmada pelo grupo para 01/12/2026, às 14h (cerca de 10 minutos); aprovação do tema e comprovante de envio ainda dependem de confirmação.',
-]:y=text(txt,y,'small')
+page('Script SQL e funcionalidades implementadas:')
+y=text('O script de criação e todos os códigos-fonte estão no repositório informado no início deste documento. Em um volume vazio, o Docker Compose executa, nesta ordem: schema.sql, triggers.sql, views.sql, procedures.sql, seed.sql e fotos.sql. A reprodução completa está descrita no README.',731)
+y=text('O modelo contém 12 entidades principais, quatro tabelas associativas e FOTO_ANIMAL. Todas as entidades principais possuem pelo menos 10 registros na carga. As tabelas com Id SERIAL usam geração automática de chave primária. CPF, CNPJ e documentos são textuais; valores monetários e pesos usam NUMERIC.',y)
+for title,txt in [
+ ('CRUD e operações em várias tabelas','A interface permite cadastrar, consultar, editar e excluir registros quando as regras de histórico permitem. O cadastro de animal grava animal e prontuário; o cadastro de abrigo grava abrigo, coordenador e vínculo; a solicitação de adoção grava adotante e pedido.'),
+ ('Views','vw_animais_disponiveis alimenta o catálogo; vw_resumo_abrigo apresenta ocupação, vagas, arrecadação e próxima feira; vw_pedidos_detalhados reúne os dados exibidos na aba de pedidos.'),
+ ('Procedures','sp_solicitar_adocao cadastra ou atualiza o adotante e abre o pedido. sp_decidir_pedido bloqueia animal e pedido, valida a decisão e atualiza seu estado.'),
+ ('Triggers e integridade','Triggers criam o prontuário, preenchem a data de decisão, efetivam a adoção, reprovam pedidos concorrentes, controlam a capacidade e recalculam o peso. PKs, FKs, CHECKs e índices únicos mantêm a integridade. A foto é opcional 1:1; o prontuário é obrigatório 1:1.'),
+ ('Dado binário','A imagem é armazenada como BYTEA no PostgreSQL. A interface permite enviá-la, substituí-la e removê-la, e a API recupera os bytes após reinício. A carga inclui oito fotos ilustrativas.'),
+]: y=text(f'<b>{title}:</b> {txt}',y)
+heading('Indicação do uso de IA:',y-12)
+y-=32
+for item in [
+ 'Correção pontual dos modelos relacional e lógico, para alinhá-los às entidades, aos tipos e às restrições implementadas.',
+ 'Apoio à criação e à correção do script SQL, incluindo regras de integridade e objetos do banco.',
+ 'Uso do Codex na revisão do código e do ambiente, no diagnóstico e na correção das regras de peso e fuso horário e na elaboração e execução de testes.',
+ 'Apoio à produção dos diagramas, à revisão e formatação deste documento e à preparação do roteiro de apresentação.',
+]: y=text('• '+item,y,'small')
 pdf.save()
-ElementTree(mxfile).write(DIAG/'petmatch.drawio',encoding='utf-8',xml_declaration=True)
-print(f'PDF gerado: {page_no} páginas; {len(tables)} tabelas; {len(relations)} relações.')
+ElementTree(mxfile).write(DIAG/'petmatch-academico.drawio',encoding='utf-8',xml_declaration=True)
+print(f'PDF gerado: {page_no} páginas A4 em retrato; {len(tables)} tabelas.')
