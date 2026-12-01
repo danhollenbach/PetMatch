@@ -56,7 +56,7 @@ export function AnimalPage() {
         )}
       </div>
 
-      <section className="grid gap-6 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 sm:p-6 md:grid-cols-[minmax(0,380px)_1fr]">
+      <section className="grid gap-6 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-6 md:grid-cols-[minmax(0,380px)_1fr]">
         <div className="relative">
           <AnimalPhoto key={animal.id} animal={animal} editable={membro} />
           <StatusAnimalBadge status={animal.status} className="absolute top-4 left-4 h-6 px-3 text-sm" />
@@ -130,7 +130,7 @@ export function AnimalPage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="grid content-start gap-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/5 sm:p-6">
+        <section className="grid content-start gap-4 rounded-3xl bg-card p-5 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <HeartPulse className="size-5 text-primary" /> Prontuário
           </h2>
@@ -146,7 +146,7 @@ export function AnimalPage() {
           </div>
         </section>
 
-        <section className="grid content-start gap-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/5 sm:p-6">
+        <section className="grid content-start gap-4 rounded-3xl bg-card p-5 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-6">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Syringe className="size-5 text-primary" /> Vacinas aplicadas
             <span className="text-sm font-normal text-muted-foreground">({vacinas.length})</span>
@@ -191,7 +191,7 @@ export function AnimalPage() {
       </div>
 
       {membro && (
-        <section className="grid gap-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/5 sm:p-6">
+        <section className="grid gap-4 rounded-3xl bg-card p-5 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Stethoscope className="size-5 text-primary" /> Histórico de atendimentos

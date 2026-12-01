@@ -92,7 +92,7 @@ export function OverviewTab({ cnpj, irPara }: { cnpj: string; irPara: (a: Aba) =
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-        <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 sm:p-5">
+        <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">Animais</h2>
             <Segmented
@@ -139,7 +139,7 @@ export function OverviewTab({ cnpj, irPara }: { cnpj: string; irPara: (a: Aba) =
           )}
         </section>
 
-        <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 sm:p-5">
+        <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">Doações recebidas</h2>
             <span className="text-sm text-muted-foreground">{doacoes.length}</span>
@@ -190,7 +190,7 @@ function Stat({ icon, label, children, onClick }: { icon: ReactNode; label: stri
     <Comp
       onClick={onClick}
       className={cn(
-        "grid content-start rounded-3xl bg-card p-5 text-left ring-1 ring-foreground/5",
+        "grid content-start rounded-3xl bg-card p-5 text-left ring-1 ring-border shadow-sm shadow-primary/5",
         onClick && "transition-colors hover:ring-primary/40"
       )}
     >

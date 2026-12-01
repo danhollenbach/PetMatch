@@ -50,7 +50,7 @@ function FairList({
       <h2 className="text-lg font-semibold">{titulo}</h2>
       <div className="grid gap-3 lg:grid-cols-2">
         {feiras.map((f) => (
-          <article key={f.id} className="grid gap-4 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 sm:p-5">
+          <article key={f.id} className="grid gap-4 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-5">
             <div className="flex items-start gap-4">
               <DateBlock iso={f.data} muted={passadas} />
               <div className="grid min-w-0 flex-1 gap-1">

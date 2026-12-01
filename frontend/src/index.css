@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/figtree";
 
+/* Sem modo escuro: mantém dark: preso à classe .dark (não usada) para não seguir o tema do sistema. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -39,6 +40,20 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
+    --color-status-disponivel: var(--status-disponivel);
+    --color-status-disponivel-fg: var(--status-disponivel-fg);
+    --color-status-reservado: var(--status-reservado);
+    --color-status-reservado-fg: var(--status-reservado-fg);
+    --color-status-tratamento: var(--status-tratamento);
+    --color-status-tratamento-fg: var(--status-tratamento-fg);
+    --color-status-adotado: var(--status-adotado);
+    --color-status-adotado-fg: var(--status-adotado-fg);
+    --color-status-pendente: var(--status-pendente);
+    --color-status-pendente-fg: var(--status-pendente-fg);
+    --color-status-reprovado: var(--status-reprovado);
+    --color-status-reprovado-fg: var(--status-reprovado-fg);
+    --color-sexo-macho: var(--sexo-macho);
+    --color-sexo-femea: var(--sexo-femea);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
     --radius-lg: var(--radius);
@@ -49,101 +64,59 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    /* Tema único, claro: creme + caramelo, com pastéis nos detalhes */
+    --background: #F1E2CB;
+    --foreground: #3A2416;
+    --card: #FAF1E3;
+    --card-foreground: #3A2416;
+    --popover: #FBF4E8;
+    --popover-foreground: #3A2416;
+    --primary: #A84C16;
+    --primary-foreground: #FFFFFF;
+    --secondary: #EAD7BA;
+    --secondary-foreground: #3A2416;
+    --muted: #EFE0C8;
+    --muted-foreground: #6B5039;
+    --accent: #E6D0AF;
+    --accent-foreground: #3A2416;
+    --destructive: #B83A26;
+    --border: #DCC3A0;
+    --input: #D4B892;
+    --ring: #A84C16;
+    --chart-1: #A84C16;
+    --chart-2: #2C5A23;
+    --chart-3: #224C7C;
+    --chart-4: #D99A3E;
+    --chart-5: #A8396A;
     --radius: 0.75rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
+    --sidebar: #FAF1E3;
+    --sidebar-foreground: #3A2416;
+    --sidebar-primary: #A84C16;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #E6D0AF;
+    --sidebar-accent-foreground: #3A2416;
+    --sidebar-border: #DCC3A0;
+    --sidebar-ring: #A84C16;
 
-/* Superfícies escuras em camadas (Material), levemente tingidas pelo matiz do acento. */
-.dark {
-    --background: oklch(0.155 0.012 var(--accent-h));
-    --foreground: oklch(0.965 0.006 var(--accent-h));
-    --card: oklch(0.2 0.014 var(--accent-h));
-    --card-foreground: oklch(0.965 0.006 var(--accent-h));
-    --popover: oklch(0.225 0.016 var(--accent-h));
-    --popover-foreground: oklch(0.965 0.006 var(--accent-h));
-    --primary: var(--brand);
-    --primary-foreground: var(--brand-foreground);
-    --secondary: oklch(0.265 0.018 var(--accent-h));
-    --secondary-foreground: oklch(0.965 0.006 var(--accent-h));
-    --muted: oklch(0.25 0.016 var(--accent-h));
-    --muted-foreground: oklch(0.72 0.018 var(--accent-h));
-    --accent: oklch(0.29 0.022 var(--accent-h));
-    --accent-foreground: oklch(0.965 0.006 var(--accent-h));
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 8%);
-    --input: oklch(1 0 0 / 12%);
-    --ring: var(--brand);
-    --chart-1: var(--brand);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.2 0.014 var(--accent-h));
-    --sidebar-foreground: oklch(0.965 0.006 var(--accent-h));
-    --sidebar-primary: var(--brand);
-    --sidebar-primary-foreground: var(--brand-foreground);
-    --sidebar-accent: oklch(0.29 0.022 var(--accent-h));
-    --sidebar-accent-foreground: oklch(0.965 0.006 var(--accent-h));
-    --sidebar-border: oklch(1 0 0 / 8%);
-    --sidebar-ring: var(--brand);
-}
+    /* Cor da marca: degradê do fundo e ilustrações dos animais */
+    --brand: #C9631F;
+    --brand-foreground: #FFFFFF;
 
-/* Cores de destaque (seletor na barra superior) */
-:root,
-[data-accent="emerald"] {
-    --accent-h: 163;
-    --brand: oklch(0.78 0.15 163);
-    --brand-foreground: oklch(0.22 0.05 163);
-}
-[data-accent="amber"] {
-    --accent-h: 75;
-    --brand: oklch(0.82 0.15 75);
-    --brand-foreground: oklch(0.25 0.06 60);
-}
-[data-accent="violet"] {
-    --accent-h: 295;
-    --brand: oklch(0.74 0.16 295);
-    --brand-foreground: oklch(0.2 0.06 295);
-}
-[data-accent="sky"] {
-    --accent-h: 232;
-    --brand: oklch(0.78 0.12 232);
-    --brand-foreground: oklch(0.22 0.05 235);
-}
-[data-accent="rose"] {
-    --accent-h: 10;
-    --brand: oklch(0.75 0.15 10);
-    --brand-foreground: oklch(0.22 0.06 10);
+    /* Pastéis de status (fundo / texto), contraste ≥ 5:1 */
+    --status-disponivel: #C9E3BC;
+    --status-disponivel-fg: #2C5A23;
+    --status-reservado: #C4DAF2;
+    --status-reservado-fg: #224C7C;
+    --status-tratamento: #F7CBA7;
+    --status-tratamento-fg: #7A3A10;
+    --status-adotado: #E3D1B8;
+    --status-adotado-fg: #5A4532;
+    --status-pendente: #F5DC8E;
+    --status-pendente-fg: #664A04;
+    --status-reprovado: #F0BDAE;
+    --status-reprovado-fg: #86291A;
+    --sexo-macho: #2F5C8F;
+    --sexo-femea: #A8396A;
 }
 
 @layer base {
@@ -152,7 +125,7 @@
     }
   body {
     @apply bg-background text-foreground antialiased;
-    background-image: radial-gradient(1100px 480px at 50% -220px, color-mix(in oklch, var(--brand) 14%, transparent), transparent);
+    background-image: radial-gradient(1100px 480px at 50% -220px, color-mix(in oklch, var(--brand) 16%, transparent), transparent);
     background-attachment: fixed;
     min-height: 100vh;
     }

@@ -247,10 +247,10 @@ export function Segmented<T extends string>({
 /* ------------------------------------------------------------------ */
 
 const statusAnimalStyle: Record<StatusAnimal, string> = {
-  disponivel: "bg-primary/15 text-primary",
-  em_tratamento: "bg-amber-400/15 text-amber-300",
-  reservado: "bg-sky-400/15 text-sky-300",
-  adotado: "bg-foreground/10 text-muted-foreground",
+  disponivel: "bg-status-disponivel text-status-disponivel-fg",
+  em_tratamento: "bg-status-tratamento text-status-tratamento-fg",
+  reservado: "bg-status-reservado text-status-reservado-fg",
+  adotado: "bg-status-adotado text-status-adotado-fg",
 }
 
 export function StatusAnimalBadge({ status, className }: { status: StatusAnimal; className?: string }) {
@@ -258,14 +258,22 @@ export function StatusAnimalBadge({ status, className }: { status: StatusAnimal;
 }
 
 const statusPedidoStyle: Record<StatusPedido, string> = {
-  pendente: "bg-amber-400/15 text-amber-300",
-  aprovado: "bg-emerald-400/15 text-emerald-300",
-  reprovado: "bg-red-400/15 text-red-300",
+  pendente: "bg-status-pendente text-status-pendente-fg",
+  aprovado: "bg-status-disponivel text-status-disponivel-fg",
+  reprovado: "bg-status-reprovado text-status-reprovado-fg",
 }
 
 export function StatusPedidoBadge({ status }: { status: StatusPedido }) {
   return <Badge className={statusPedidoStyle[status]}>{statusPedidoLabel[status]}</Badge>
 }
+
+const PASTEIS = [
+  "var(--status-tratamento)",
+  "var(--status-disponivel)",
+  "var(--status-reservado)",
+  "var(--status-pendente)",
+  "#EDC9DC",
+]
 
 /**
  * Imagem do animal: a foto guardada em FOTO_ANIMAL quando `idAnimal` tem uma;
@@ -299,17 +307,15 @@ export function AnimalArt({
       />
     )
   const Icon = especie === "gato" ? Cat : Dog
-  // variação sutil de ângulo e matiz para os cards não ficarem idênticos
+  // fundo pastel escolhido pelo animal, com leve variação de ângulo, para os cards não ficarem idênticos
+  const pastel = PASTEIS[Math.abs(seed) % PASTEIS.length]
   const angle = (seed * 47) % 360
-  const hue = ((seed * 37) % 50) - 25
   return (
     <div
-      className={cn("relative grid place-items-center overflow-hidden rounded-2xl bg-primary/10", className)}
-      style={{
-        backgroundImage: `linear-gradient(${angle}deg, oklch(from var(--brand) l c calc(h + ${hue}) / 30%), transparent 75%)`,
-      }}
+      className={cn("relative grid place-items-center overflow-hidden rounded-2xl", className)}
+      style={{ backgroundImage: `linear-gradient(${angle}deg, ${pastel}, color-mix(in oklch, ${pastel} 60%, var(--card)))` }}
     >
-      <Icon className={cn("size-14 text-primary drop-shadow-sm", iconClassName)} strokeWidth={1.5} />
+      <Icon className={cn("size-14 text-primary", iconClassName)} strokeWidth={1.5} />
     </div>
   )
 }

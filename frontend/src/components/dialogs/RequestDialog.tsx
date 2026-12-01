@@ -44,7 +44,7 @@ function RequestBody({ pedido, close }: { pedido: PedidoDetalhado; close: () => 
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="grid content-start gap-3 rounded-3xl bg-card p-4 ring-1 ring-foreground/5">
+        <section className="grid content-start gap-3 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5">
           <div className="flex items-center gap-3">
             <AnimalArt especie={animal.especie} seed={animal.id} idAnimal={animal.id} className="size-14 shrink-0" iconClassName="size-7" />
             <div className="min-w-0">
@@ -69,7 +69,7 @@ function RequestBody({ pedido, close }: { pedido: PedidoDetalhado; close: () => 
           </div>
         </section>
 
-        <section className="grid content-start gap-3 rounded-3xl bg-card p-4 ring-1 ring-foreground/5">
+        <section className="grid content-start gap-3 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5">
           <div>
             <p className="text-xs text-muted-foreground">Adotante</p>
             <p className="text-lg font-semibold">{adotante.nome}</p>
@@ -92,7 +92,7 @@ function RequestBody({ pedido, close }: { pedido: PedidoDetalhado; close: () => 
       {pedido.status === "pendente" && (
         <>
           {concorrentes > 0 && (
-            <p className="rounded-2xl bg-amber-400/10 px-4 py-3 text-sm text-amber-200">
+            <p className="rounded-2xl bg-status-pendente px-4 py-3 text-sm text-status-pendente-fg">
               Há mais {concorrentes} pedido(s) pendente(s) para {animal.nome}. Ao aprovar este, os demais serão reprovados automaticamente.
             </p>
           )}

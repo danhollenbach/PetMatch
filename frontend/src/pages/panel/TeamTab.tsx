@@ -16,7 +16,7 @@ export function TeamTab({ cnpj }: { cnpj: string }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 sm:p-5">
+      <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Users className="size-5 text-primary" /> Voluntários <span className="text-sm font-normal text-muted-foreground">({voluntarios.length})</span>
@@ -48,7 +48,7 @@ export function TeamTab({ cnpj }: { cnpj: string }) {
         )}
       </section>
 
-      <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 sm:p-5">
+      <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <Stethoscope className="size-5 text-primary" /> Veterinários <span className="text-sm font-normal text-muted-foreground">({vets.length})</span>

@@ -23,9 +23,10 @@ npm run build    # type-check + build de produção
 As telas 4, 5 e 6 sugeridas (Hub, Fila de pedidos, Equipe/Feiras) foram unidas em um único painel com abas;
 a aba ativa fica na URL (`?aba=pedidos`), então links diretos continuam funcionando.
 
+Tema único, claro: fundo creme, cor principal caramelo e pastéis nos status e nas ilustrações
+(tokens em `src/index.css`).
+
 Na barra superior:
-- **Seletor de cor de destaque**: Esmeralda, Âmbar, Violeta, Azul-céu, Rosa. As superfícies escuras também
-  ganham um leve tom da cor escolhida.
 - **Seletor de sessão**: alterna entre visitante público e membro de qualquer abrigo.
 - **Cadastrar abrigo**: cria ABRIGO + VOLUNTARIO responsável (ATUA com função "Coordenação") e entra no modo abrigo.
 

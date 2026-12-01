@@ -10,11 +10,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ShelterDialog } from "@/components/dialogs/ShelterDialog"
 import { cn } from "@/lib/utils"
 import { useDb } from "@/store/db"
-import { ACCENTS, useSession } from "@/store/session"
+import { useSession } from "@/store/session"
 
 export function AppLayout() {
   return (
@@ -62,7 +61,6 @@ function Navbar() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <AccentSwitcher />
           <SessionSwitcher />
           <ShelterDialog
             trigger={
@@ -75,54 +73,6 @@ function Navbar() {
         </div>
       </div>
     </header>
-  )
-}
-
-function AccentSwitcher() {
-  const { accent, setAccent } = useSession()
-  const atual = ACCENTS.find((a) => a.id === accent)!
-  return (
-    <>
-      {/* Telas largas: bolinhas sempre visíveis para comparar rapidamente */}
-      <div className="hidden items-center gap-1 rounded-full bg-muted/70 p-1 lg:flex" role="radiogroup" aria-label="Cor de destaque">
-        {ACCENTS.map((a) => (
-          <Tooltip key={a.id}>
-            <TooltipTrigger asChild>
-              <button
-                role="radio"
-                aria-checked={a.id === accent}
-                aria-label={a.label}
-                onClick={() => setAccent(a.id)}
-                className={cn(
-                  "grid size-6 place-items-center rounded-full transition-transform hover:scale-110",
-                  a.id === accent && "ring-2 ring-foreground/80 ring-offset-2 ring-offset-background"
-                )}
-                style={{ background: a.swatch }}
-              />
-            </TooltipTrigger>
-            <TooltipContent>{a.label}</TooltipContent>
-          </Tooltip>
-        ))}
-      </div>
-      {/* Telas menores: menu */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon" className="lg:hidden" aria-label="Cor de destaque">
-            <span className="size-4 rounded-full" style={{ background: atual.swatch }} />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Cor de destaque</DropdownMenuLabel>
-          {ACCENTS.map((a) => (
-            <DropdownMenuItem key={a.id} onSelect={() => setAccent(a.id)}>
-              <span className="size-4 rounded-full" style={{ background: a.swatch }} />
-              {a.label}
-              {a.id === accent && <Check className="ml-auto" />}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
   )
 }
 

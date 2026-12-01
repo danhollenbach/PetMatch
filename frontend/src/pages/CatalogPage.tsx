@@ -63,7 +63,7 @@ export function CatalogPage() {
         </p>
       </section>
 
-      <section className="grid gap-3 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 sm:p-5">
+      <section className="grid gap-3 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-5">
         <div className="flex flex-col gap-3 md:flex-row">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -147,7 +147,7 @@ export function CatalogPage() {
               <Link
                 key={a.cnpj}
                 to={`/abrigos/${a.cnpj}`}
-                className="flex items-center gap-3 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 transition-colors hover:ring-primary/40"
+                className="flex items-center gap-3 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 transition-colors hover:ring-primary/40"
               >
                 <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary">
                   <Building2 className="size-5" />

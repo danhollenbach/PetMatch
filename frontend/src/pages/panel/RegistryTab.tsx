@@ -121,7 +121,7 @@ export function RegistryTab() {
 
 function Section({ icon, title, count, action, children }: { icon: ReactNode; title: string; count: number; action: ReactNode; children: ReactNode[] }) {
   return (
-    <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-foreground/5 sm:p-5">
+    <section className="grid content-start gap-4 rounded-3xl bg-card p-4 ring-1 ring-border shadow-sm shadow-primary/5 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           {icon} {title} <span className="text-sm font-normal text-muted-foreground">({count})</span>
