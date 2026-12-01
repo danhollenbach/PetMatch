@@ -138,26 +138,27 @@ EXECUTE FUNCTION fn_pedido_aprovado_adota_animal();
 CREATE FUNCTION fn_atendimento_atualiza_peso() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
+    -- Recalcula inclusive exclusão, peso nulo, retroativos e datas empatadas.
+    -- O maior Id desempata medições na mesma data, como no serviço.
     UPDATE PRONTUARIO
-       SET Peso = NEW.Peso
-     WHERE Id = NEW.Id_prontuario
-       AND NOT EXISTS (
-           SELECT 1
+       SET Peso = (
+           SELECT Peso
              FROM ATENDIMENTO
-            WHERE Id_prontuario = NEW.Id_prontuario
+            WHERE Id_prontuario = PRONTUARIO.Id
               AND Peso IS NOT NULL
-              AND Id <> NEW.Id
-              AND Data > NEW.Data
-       );
+            ORDER BY Data DESC, Id DESC
+            LIMIT 1
+       )
+     WHERE Id = CASE WHEN TG_OP = 'DELETE' THEN OLD.Id_prontuario ELSE NEW.Id_prontuario END
+        OR (TG_OP = 'UPDATE' AND Id = OLD.Id_prontuario);
 
     RETURN NULL; -- trigger AFTER: o valor de retorno é ignorado
 END;
 $$;
 
 CREATE TRIGGER trg_atendimento_atualiza_peso
-AFTER INSERT OR UPDATE OF Peso, Data ON ATENDIMENTO
+AFTER INSERT OR UPDATE OR DELETE ON ATENDIMENTO
 FOR EACH ROW
-WHEN (NEW.Peso IS NOT NULL)
 EXECUTE FUNCTION fn_atendimento_atualiza_peso();
 
 -- =====================================================================

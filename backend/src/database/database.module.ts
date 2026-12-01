@@ -21,6 +21,8 @@ import { DatabaseService } from './database.service.js';
           idleTimeoutMillis: 30000,
           statement_timeout: 5000,
           application_name: 'petmatch-backend',
+          // CURRENT_DATE das procedures deve coincidir com today() do domínio.
+          options: '-c timezone=America/Sao_Paulo',
         });
         const logger = new Logger(DatabaseModule.name);
         // O pg remove conexões ociosas que falham; o listener evita erro não tratado.
